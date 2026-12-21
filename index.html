@@ -1,0 +1,5450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARG CyberWatch — Ciberseguridad & Mercado | MSCI Merval</title>
+  <meta name="description" content="Dashboard interactivo del estado de ciberseguridad de las principales empresas argentinas (MSCI Merval y referencias de alto impacto) y su correlación con el valor de mercado." />
+
+  <!-- Tipografía moderna fintech -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       VARIABLES Y SISTEMA DE DISEÑO (DARK FINTECH / TERMINAL)
+       ===================================================================== */
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #10111a;
+      --bg-card: #131420;
+      --bg-card-hover: #181a28;
+      --bg-elevated: #1c1f30;
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --border-accent: rgba(0, 212, 255, 0.35);
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-cyan: #00d4ff;
+      --accent-cyan-dim: rgba(0, 212, 255, 0.12);
+      --accent-green: #00e676;
+      --accent-green-dim: rgba(0, 230, 118, 0.12);
+      --accent-red: #ff5252;
+      --accent-red-dim: rgba(255, 82, 82, 0.14);
+      --accent-yellow: #ffd740;
+      --accent-yellow-dim: rgba(255, 215, 64, 0.12);
+      --accent-gray: #94a3b8;
+      --accent-gray-dim: rgba(148, 163, 184, 0.12);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --shadow-glow-red: 0 0 28px rgba(255, 82, 82, 0.16);
+      --shadow-glow-cyan: 0 0 24px rgba(0, 212, 255, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(0, 212, 255, 0.08), transparent 65%),
+        radial-gradient(ellipse 60% 40% at 92% 18%, rgba(255, 82, 82, 0.06), transparent 60%),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 56px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =====================================================================
+       TOP TERMINAL HEADER
+       ===================================================================== */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      background: rgba(19, 20, 32, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.22), rgba(0, 230, 118, 0.12));
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--accent-cyan);
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 span.accent {
+      color: var(--accent-cyan);
+    }
+
+    .brand-sub {
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      margin-top: 2px;
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .meta-pill strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .meta-pill.live {
+      border-color: rgba(255, 82, 82, 0.32);
+      background: rgba(255, 82, 82, 0.08);
+      color: #ff9e9e;
+    }
+
+    .meta-pill.sync-btn {
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+
+    .meta-pill.sync-btn:hover {
+      border-color: var(--accent-cyan);
+      background: var(--accent-cyan-dim);
+      color: var(--text-primary);
+    }
+
+    .meta-pill.sync-ok {
+      border-color: rgba(0, 230, 118, 0.32);
+      background: rgba(0, 230, 118, 0.08);
+      color: #a7f3d0;
+    }
+
+    .meta-pill.sync-warn {
+      border-color: rgba(255, 215, 64, 0.3);
+      background: rgba(255, 215, 64, 0.07);
+      color: #fde68a;
+    }
+
+    .meta-pill.sync-loading {
+      border-color: rgba(0, 212, 255, 0.35);
+      background: rgba(0, 212, 255, 0.08);
+      color: #bae6fd;
+    }
+
+    /* Pulsing dots */
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .pulse-dot.red {
+      background: var(--accent-red);
+      box-shadow: 0 0 8px var(--accent-red);
+    }
+
+    .pulse-dot.red::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-red);
+      animation: pulseRing 1.7s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    .pulse-dot.green { background: var(--accent-green); box-shadow: 0 0 6px rgba(0, 230, 118, 0.5); }
+    .pulse-dot.yellow { background: var(--accent-yellow); box-shadow: 0 0 6px rgba(255, 215, 64, 0.5); }
+    .pulse-dot.gray { background: var(--accent-gray); }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.6); opacity: 0.9; }
+      70% { transform: scale(1.65); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
+    /* =====================================================================
+       KPI STATS GRID
+       ===================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--kpi-color, var(--accent-cyan));
+      opacity: 0.8;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .kpi-card.active {
+      border-color: var(--kpi-color, var(--accent-cyan));
+      box-shadow: 0 0 0 1px var(--kpi-color, var(--accent-cyan)) inset;
+      background: var(--bg-card-hover);
+    }
+
+    .kpi-card.kpi-incident { --kpi-color: var(--accent-red); }
+    .kpi-card.kpi-monitor { --kpi-color: var(--accent-yellow); }
+    .kpi-card.kpi-safe { --kpi-color: var(--accent-green); }
+    .kpi-card.kpi-nodata { --kpi-color: var(--accent-gray); }
+    .kpi-card.kpi-total { --kpi-color: var(--accent-cyan); }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 8px;
+      color: var(--text-primary);
+    }
+
+    .kpi-card.kpi-incident .kpi-value { color: var(--accent-red); }
+    .kpi-card.kpi-safe .kpi-value { color: var(--accent-green); }
+    .kpi-card.kpi-monitor .kpi-value { color: var(--accent-yellow); }
+    .kpi-card.kpi-total .kpi-value { color: var(--accent-cyan); }
+
+    .kpi-foot {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* =====================================================================
+       ACTIVE INCIDENTS BANNER
+       ===================================================================== */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title .red-text {
+      color: var(--accent-red);
+    }
+
+    .alerts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .alert-card {
+      background: linear-gradient(135deg, rgba(255, 82, 82, 0.09) 0%, rgba(19, 20, 32, 0.96) 58%);
+      border: 1px solid rgba(255, 82, 82, 0.35);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-glow-red);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .alert-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 82, 82, 0.62);
+    }
+
+    .alert-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .alert-company {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .alert-ticker {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 82, 82, 0.18);
+      color: #ff8a8a;
+      border: 1px solid rgba(255, 82, 82, 0.35);
+    }
+
+    .alert-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .alert-date {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      background: rgba(0, 0, 0, 0.32);
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .alert-desc {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .alert-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .alert-impact {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-red);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      background: rgba(0, 212, 255, 0.08);
+      color: var(--accent-cyan);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(0, 212, 255, 0.18);
+      border-color: var(--accent-cyan);
+    }
+
+    /* =====================================================================
+       ANALYTICS SECTION (MAIN LINE CHART + SUMMARY DONUTS)
+       ===================================================================== */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2.35fr) minmax(300px, 1fr);
+      gap: 18px;
+      margin-bottom: 26px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-chart-main {
+      border-color: rgba(0, 212, 255, 0.22);
+      box-shadow: var(--shadow-card), var(--shadow-glow-cyan);
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .company-headline {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .company-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chart-ticker {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      letter-spacing: -0.02em;
+    }
+
+    .chart-company-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .listing-chip {
+      font-size: 0.7rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .listing-chip.ref {
+      border-color: rgba(0, 212, 255, 0.28);
+      color: #7ee8ff;
+      background: rgba(0, 212, 255, 0.08);
+    }
+
+    .company-sub-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: var(--accent-cyan-dim);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+    }
+
+    .seg-btn.zoom-red.active {
+      background: var(--accent-red-dim);
+      color: var(--accent-red);
+      border: 1px solid rgba(255, 82, 82, 0.4);
+    }
+
+    .seg-btn.hidden {
+      display: none;
+    }
+
+    /* Quick metrics strip above chart */
+    .chart-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .metric-box .m-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .metric-box .m-val {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--text-primary);
+    }
+
+    .m-val.pos { color: var(--accent-green); }
+    .m-val.neg { color: var(--accent-red); }
+    .m-val.warn { color: var(--accent-yellow); }
+    .m-val.cyan { color: var(--accent-cyan); }
+
+    .chart-canvas-wrap {
+      position: relative;
+      height: 330px;
+      width: 100%;
+    }
+
+    .chart-footnote {
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Incident timeline inside main panel */
+    .incident-timeline {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .timeline-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-secondary);
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: start;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.83rem;
+    }
+
+    .timeline-item.sev-critical {
+      border-color: rgba(255, 82, 82, 0.35);
+      background: rgba(255, 82, 82, 0.06);
+    }
+
+    .timeline-item.sev-warning {
+      border-color: rgba(255, 215, 64, 0.28);
+      background: rgba(255, 215, 64, 0.05);
+    }
+
+    .t-date {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      padding-top: 1px;
+    }
+
+    .t-body strong {
+      color: var(--text-primary);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .t-body span {
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+    }
+
+    .t-impact {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .t-impact.red { background: var(--accent-red-dim); color: var(--accent-red); }
+    .t-impact.yellow { background: var(--accent-yellow-dim); color: var(--accent-yellow); }
+    .t-impact.green { background: var(--accent-green-dim); color: var(--accent-green); }
+
+    /* Side summary panel */
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .mini-panel-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .mini-panel-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .donut-wrap {
+      position: relative;
+      height: 175px;
+      width: 100%;
+    }
+
+    .legend-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .legend-row strong {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       TABLE & FILTER TOOLBAR
+       ===================================================================== */
+    .table-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .table-toolbar {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toolbar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toolbar-title-wrap h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .toolbar-title-wrap p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 230px;
+      min-width: 210px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input-ctrl, .select-ctrl {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .search-box .input-ctrl {
+      width: 100%;
+      padding-left: 34px;
+    }
+
+    .select-ctrl {
+      cursor: pointer;
+      min-width: 175px;
+    }
+
+    .input-ctrl:focus, .select-ctrl:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.12);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-cyan-dim);
+      border-color: rgba(0, 212, 255, 0.45);
+      color: var(--accent-cyan);
+    }
+
+    .pill-btn.active[data-status="incidente"] {
+      background: var(--accent-red-dim);
+      border-color: rgba(255, 82, 82, 0.5);
+      color: var(--accent-red);
+    }
+
+    .pill-btn.active[data-status="monitoreo"] {
+      background: var(--accent-yellow-dim);
+      border-color: rgba(255, 215, 64, 0.45);
+      color: var(--accent-yellow);
+    }
+
+    .pill-btn.active[data-status="seguro"] {
+      background: var(--accent-green-dim);
+      border-color: rgba(0, 230, 118, 0.45);
+      color: var(--accent-green);
+    }
+
+    .btn-reset {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-reset:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: rgba(10, 10, 15, 0.45);
+      border-bottom: 1px solid var(--border-subtle);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    thead th.sortable {
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    thead th.sortable:hover {
+      color: var(--text-primary);
+    }
+
+    thead th.sorted {
+      color: var(--accent-cyan);
+    }
+
+    .sort-arrow {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 0.68rem;
+      opacity: 0.75;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    tbody tr.selected-row {
+      background: rgba(0, 212, 255, 0.075);
+      box-shadow: inset 3px 0 0 var(--accent-cyan);
+    }
+
+    tbody tr.incident-row:not(.selected-row) {
+      background: rgba(255, 82, 82, 0.03);
+    }
+
+    tbody td {
+      padding: 13px 16px;
+      font-size: 0.86rem;
+      vertical-align: middle;
+    }
+
+    .td-ticker {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    tbody tr.selected-row .td-ticker {
+      color: var(--accent-cyan);
+    }
+
+    .company-cell-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      display: block;
+    }
+
+    .company-cell-meta {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .weight-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 110px;
+    }
+
+    .weight-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .weight-val.na {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.75rem;
+    }
+
+    .weight-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .weight-bar > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-cyan), #38bdf8);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .status-badge.seguro {
+      background: var(--accent-green-dim);
+      color: var(--accent-green);
+      border-color: rgba(0, 230, 118, 0.3);
+    }
+
+    .status-badge.monitoreo {
+      background: var(--accent-yellow-dim);
+      color: var(--accent-yellow);
+      border-color: rgba(255, 215, 64, 0.3);
+    }
+
+    .status-badge.incidente {
+      background: var(--accent-red-dim);
+      color: var(--accent-red);
+      border-color: rgba(255, 82, 82, 0.42);
+    }
+
+    .status-badge.sin_datos {
+      background: var(--accent-gray-dim);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    .sector-tag {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .detail-cell {
+      max-width: 340px;
+      color: var(--text-secondary);
+      font-size: 0.81rem;
+      line-height: 1.42;
+    }
+
+    .detail-cell.incident-text {
+      color: #fecaca;
+    }
+
+    .perf-badge {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .perf-badge.pos { color: var(--accent-green); }
+    .perf-badge.neg { color: var(--accent-red); }
+    .perf-badge.flat { color: var(--text-secondary); }
+
+    .empty-state {
+      text-align: center;
+      padding: 42px 20px;
+      color: var(--text-secondary);
+    }
+
+    .table-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: rgba(10, 10, 15, 0.35);
+    }
+
+    /* =====================================================================
+       FOOTER / METHODOLOGY
+       ===================================================================== */
+    .footer {
+      margin-top: 26px;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background: rgba(19, 20, 32, 0.65);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .footer strong {
+      color: var(--text-secondary);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .footer a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    .cdn-error {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+    }
+
+    /* =====================================================================
+       BARRA DE ESTADO DE API EN VIVO
+       ===================================================================== */
+    .api-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(10, 10, 15, 0.55);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.76rem;
+    }
+
+    .api-status-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--text-secondary);
+    }
+
+    .api-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .api-pill.live {
+      color: var(--accent-green);
+      background: var(--accent-green-dim);
+      border-color: rgba(0, 230, 118, 0.32);
+    }
+
+    .api-pill.loading {
+      color: var(--accent-cyan);
+      background: var(--accent-cyan-dim);
+      border-color: rgba(0, 212, 255, 0.32);
+    }
+
+    .api-pill.fallback {
+      color: var(--accent-yellow);
+      background: var(--accent-yellow-dim);
+      border-color: rgba(255, 215, 64, 0.3);
+    }
+
+    .api-pill.private {
+      color: #cbd5e1;
+      background: var(--accent-gray-dim);
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    .api-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .api-pill.loading .api-dot {
+      animation: apiBlink 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes apiBlink {
+      from { opacity: 0.3; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1.1); }
+    }
+
+    .api-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .api-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .api-btn:hover:not(:disabled) {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .api-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .api-toggle {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      gap: 2px;
+    }
+
+    .api-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .api-toggle button.active {
+      background: var(--accent-cyan-dim);
+      color: var(--accent-cyan);
+    }
+
+    .api-form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .api-form-group label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .api-code-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(10, 10, 15, 0.7);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #93c5fd;
+      word-break: break-all;
+    }
+
+    .live-price-sub {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* =====================================================================
+       MODAL DE DETALLE DEL INCIDENTE Y FUENTES
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(5, 6, 12, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 760px;
+      max-height: 90vh;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0, 212, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(14px) scale(0.98);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-backdrop.open .modal-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-dialog.is-incident {
+      border-color: rgba(255, 82, 82, 0.45);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68), 0 0 40px rgba(255, 82, 82, 0.18);
+    }
+
+    .modal-dialog.is-monitor {
+      border-color: rgba(255, 215, 64, 0.38);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(10, 10, 15, 0.45);
+    }
+
+    .modal-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .modal-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .modal-ticker {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: var(--accent-cyan-dim);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0, 212, 255, 0.35);
+    }
+
+    .modal-dialog.is-incident .modal-ticker {
+      background: var(--accent-red-dim);
+      color: #ff8a8a;
+      border-color: rgba(255, 82, 82, 0.45);
+    }
+
+    .modal-dialog.is-monitor .modal-ticker {
+      background: var(--accent-yellow-dim);
+      color: var(--accent-yellow);
+      border-color: rgba(255, 215, 64, 0.42);
+    }
+
+    .modal-company-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .modal-sub {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      font-size: 1.35rem;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .modal-close:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .modal-stat-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .modal-stat-card .ms-label {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .modal-stat-card .ms-val {
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-top: 3px;
+      color: var(--text-primary);
+    }
+
+    .modal-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-section-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-summary-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+
+    .modal-summary-box.critical {
+      background: rgba(255, 82, 82, 0.07);
+      border-color: rgba(255, 82, 82, 0.35);
+    }
+
+    .modal-summary-box.warning {
+      background: rgba(255, 215, 64, 0.06);
+      border-color: rgba(255, 215, 64, 0.3);
+    }
+
+    .modal-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .meta-kv {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .meta-kv .kv-k {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .meta-kv .kv-v {
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .modal-verification {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(0, 212, 255, 0.06);
+      border: 1px solid rgba(0, 212, 255, 0.25);
+      font-size: 0.8rem;
+      color: #bae6fd;
+      line-height: 1.5;
+    }
+
+    .modal-verification strong {
+      color: var(--accent-cyan);
+    }
+
+    .sources-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .source-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+    }
+
+    .source-card:hover {
+      border-color: rgba(0, 212, 255, 0.45);
+      background: var(--bg-elevated);
+      transform: translateX(2px);
+    }
+
+    .source-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .source-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .source-type {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(0, 212, 255, 0.12);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0, 212, 255, 0.25);
+    }
+
+    .source-type.threat {
+      background: rgba(255, 82, 82, 0.12);
+      color: #ff9e9e;
+      border-color: rgba(255, 82, 82, 0.3);
+    }
+
+    .source-type.press {
+      background: rgba(255, 215, 64, 0.11);
+      color: #ffe57f;
+      border-color: rgba(255, 215, 64, 0.28);
+    }
+
+    .source-type.history {
+      background: rgba(167, 139, 250, 0.14);
+      color: #c4b5fd;
+      border-color: rgba(167, 139, 250, 0.32);
+    }
+
+    .source-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .source-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .source-ext {
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 22px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(10, 10, 15, 0.45);
+    }
+
+    .modal-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .alert-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .modal-hint-icon {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-left: auto;
+      opacity: 0.8;
+    }
+
+    /* =====================================================================
+       MAPA DE CALOR POR SECTOR
+       ===================================================================== */
+    .heatmap-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 26px;
+    }
+
+    .heatmap-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .heatmap-title-wrap h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .heatmap-title-wrap p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .heatmap-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .heatmap-sector {
+      background: rgba(10, 10, 15, 0.52);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.18s ease;
+    }
+
+    .heatmap-sector:hover {
+      border-color: var(--border-strong);
+    }
+
+    .heatmap-sector.span-6 { grid-column: span 6; }
+    .heatmap-sector.span-4 { grid-column: span 4; }
+    .heatmap-sector.span-3 { grid-column: span 3; }
+
+    .hm-sector-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+    }
+
+    .hm-sector-head:hover .hm-sector-name {
+      color: var(--accent-cyan);
+    }
+
+    .hm-sector-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-primary);
+      transition: color 0.15s ease;
+      line-height: 1.25;
+    }
+
+    .hm-sector-meta {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .hm-risk-bar {
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .hm-risk-bar > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .hm-tiles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      flex: 1;
+      align-content: stretch;
+    }
+
+    .hm-tile {
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 9px;
+      padding: 10px 11px;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      color: #f8fafc;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      overflow: hidden;
+    }
+
+    .hm-tile:hover {
+      transform: translateY(-2px);
+      z-index: 2;
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .hm-tile.selected {
+      box-shadow: 0 0 0 2px var(--accent-cyan), 0 8px 22px rgba(0, 212, 255, 0.25);
+      border-color: var(--accent-cyan);
+    }
+
+    .hm-tile.status-incidente {
+      background: linear-gradient(145deg, rgba(255, 82, 82, 0.38), rgba(127, 29, 29, 0.58));
+      border-color: rgba(255, 82, 82, 0.58);
+      box-shadow: inset 0 0 22px rgba(255, 82, 82, 0.16);
+    }
+
+    .hm-tile.status-monitoreo {
+      background: linear-gradient(145deg, rgba(255, 215, 64, 0.26), rgba(113, 63, 18, 0.46));
+      border-color: rgba(255, 215, 64, 0.45);
+    }
+
+    .hm-tile.status-seguro {
+      background: linear-gradient(145deg, rgba(0, 230, 118, 0.24), rgba(6, 78, 59, 0.48));
+      border-color: rgba(0, 230, 118, 0.36);
+    }
+
+    .hm-tile.status-sin_datos {
+      background: linear-gradient(145deg, rgba(100, 116, 139, 0.24), rgba(30, 41, 59, 0.55));
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .hm-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .hm-ticker {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .hm-tile-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .hm-metric-left {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: rgba(241, 245, 249, 0.85);
+      font-weight: 600;
+    }
+
+    .hm-metric-right {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: rgba(226, 232, 240, 0.78);
+      white-space: nowrap;
+    }
+
+    .hm-legend {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .hm-legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hm-legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+    }
+
+    .hm-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .hm-scale-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+    }
+
+    .hm-gradient {
+      width: 140px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b91c1c 0%, #7f1d1d 26%, #1e293b 50%, #065f46 74%, #00c853 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (max-width: 1120px) {
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+      .side-stack {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .heatmap-sector.span-4,
+      .heatmap-sector.span-3 {
+        grid-column: span 6;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .alerts-grid {
+        grid-template-columns: 1fr;
+      }
+      .chart-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .heatmap-sector.span-6,
+      .heatmap-sector.span-4,
+      .heatmap-sector.span-3 {
+        grid-column: span 12;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 12px 12px 40px;
+      }
+      .topbar {
+        padding: 14px 16px;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .kpi-value {
+        font-size: 1.65rem;
+      }
+      .side-stack {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: 16px;
+      }
+      .chart-canvas-wrap {
+        height: 270px;
+      }
+      .timeline-item {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .modal-backdrop {
+        padding: 10px;
+      }
+      .modal-header, .modal-body, .modal-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .modal-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .modal-meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>ARG <span class="accent">CyberWatch</span></h1>
+          <p class="brand-sub">Monitor de ciberseguridad &amp; impacto bursátil — Panel <strong>MSCI Merval</strong> + referencias argentinas</p>
+        </div>
+      </div>
+
+      <div class="topbar-meta">
+        <div class="meta-pill live">
+          <span class="pulse-dot red" aria-hidden="true"></span>
+          <span><strong id="header-active-count">2</strong> incidentes activos</span>
+        </div>
+        <div class="meta-pill">
+          <span>Índice: <strong>MSCI Merval (Oct 2026)</strong></span>
+        </div>
+        <button type="button" class="meta-pill sync-btn" id="remote-sync-pill" title="Configurar actualización automática desde JSON remoto">
+          <span class="pulse-dot gray" id="remote-sync-dot" aria-hidden="true"></span>
+          <span id="remote-sync-label">JSON: <strong class="mono">Local</strong></span>
+        </button>
+        <div class="meta-pill">
+          <span>Actualizado: <strong id="header-updated" class="mono">Dic 2026</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI DASHBOARD -->
+    <section class="kpi-grid" aria-label="Resumen de ciberseguridad">
+      <button class="kpi-card kpi-total active" data-kpi-status="todos" type="button">
+        <div class="kpi-label">
+          <span>Total monitoreadas</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </div>
+        <div class="kpi-value" id="kpi-total">0</div>
+        <div class="kpi-foot" id="kpi-total-foot">19 MSCI Merval + 2 ref.</div>
+      </button>
+
+      <button class="kpi-card kpi-safe" data-kpi-status="seguro" type="button">
+        <div class="kpi-label">
+          <span>Seguras</span>
+          <span class="pulse-dot green" aria-hidden="true"></span>
+        </div>
+        <div class="kpi-value" id="kpi-safe">0</div>
+        <div class="kpi-foot" id="kpi-safe-pct">Sin incidentes reportados</div>
+      </button>
+
+      <button class="kpi-card kpi-monitor" data-kpi-status="monitoreo" type="button">
+        <div class="kpi-label">
+          <span>Monitoreo</span>
+          <span class="pulse-dot yellow" aria-hidden="true"></span>
+        </div>
+        <div class="kpi-value" id="kpi-monitor">0</div>
+        <div class="kpi-foot" id="kpi-monitor-pct">Alerta en el sector</div>
+      </button>
+
+      <button class="kpi-card kpi-incident" data-kpi-status="incidente" type="button">
+        <div class="kpi-label">
+          <span>Incidente Activo</span>
+          <span class="pulse-dot red" aria-hidden="true"></span>
+        </div>
+        <div class="kpi-value" id="kpi-incident">0</div>
+        <div class="kpi-foot" id="kpi-incident-pct">Ataque confirmado/reciente</div>
+      </button>
+
+      <button class="kpi-card kpi-nodata" data-kpi-status="sin_datos" type="button">
+        <div class="kpi-label">
+          <span>Sin Datos</span>
+          <span class="pulse-dot gray" aria-hidden="true"></span>
+        </div>
+        <div class="kpi-value" id="kpi-nodata">0</div>
+        <div class="kpi-foot" id="kpi-nodata-pct">Sin info pública</div>
+      </button>
+    </section>
+
+    <!-- ALERTAS DESTACADAS -->
+    <section aria-label="Alertas destacadas de incidentes activos">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="pulse-dot red" aria-hidden="true"></span>
+          <span class="red-text">Alertas destacadas — Incidentes activos</span>
+        </div>
+        <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);">Hacé clic para enfocar el impacto en el gráfico</span>
+      </div>
+      <div class="alerts-grid" id="active-alerts-container"></div>
+    </section>
+
+    <!-- ANALYTICS PRINCIPAL: GRÁFICO DE LÍNEA + DISTRIBUCIONES -->
+    <section class="analytics-grid" id="chart-section" aria-label="Análisis histórico e impacto en mercado">
+      <!-- Main Line Chart -->
+      <div class="panel panel-chart-main">
+        <div class="chart-header">
+          <div class="company-headline">
+            <div class="company-title-row">
+              <span class="chart-ticker" id="chart-ticker">MELI</span>
+              <span class="chart-company-name" id="chart-name">MercadoLibre, Inc.</span>
+              <span class="listing-chip ref" id="chart-listing">NASDAQ · CEDEAR</span>
+              <span class="status-badge incidente" id="chart-status-badge">
+                <span class="pulse-dot red"></span> Incidente Activo
+              </span>
+            </div>
+            <div class="company-sub-meta">
+              <span id="chart-sector">E-commerce &amp; Fintech</span>
+              <span>•</span>
+              <span id="chart-weight">Referencia regional (fuera del panel local)</span>
+              <span>•</span>
+              <span id="chart-unit-label" class="mono">Precio en USD</span>
+            </div>
+          </div>
+
+          <div class="chart-controls">
+            <div class="segmented" role="tablist" aria-label="Período del gráfico">
+              <button class="seg-btn" id="btn-range-12m" data-range="12m" type="button">12M</button>
+              <button class="seg-btn active" id="btn-range-18m" data-range="18m" type="button">18M</button>
+              <button class="seg-btn zoom-red" id="btn-range-zoom" data-range="zoom" type="button">⚡ Zoom Incidente</button>
+            </div>
+            <button class="btn-ghost" id="btn-open-chart-modal" type="button">Detalle y fuentes</button>
+          </div>
+        </div>
+
+        <div class="api-bar" aria-label="Estado de conexión con API de cotizaciones">
+          <div class="api-status-group">
+            <span class="api-pill loading" id="api-status-pill">
+              <span class="api-dot" aria-hidden="true"></span>
+              <span id="api-status-text">Iniciando API…</span>
+            </span>
+            <span class="mono" id="api-status-detail" style="font-size:0.71rem;color:var(--text-muted);">data912.com · BYMA</span>
+          </div>
+
+          <div class="api-actions">
+            <div class="api-toggle" role="group" aria-label="Fuente de datos del gráfico">
+              <button type="button" id="btn-mode-live" class="active" data-source-mode="live">API Real</button>
+              <button type="button" id="btn-mode-ref" data-source-mode="ref">Ref.</button>
+            </div>
+            <button type="button" class="api-btn" id="btn-api-refresh" title="Actualizar cotizaciones ahora">↻ Actualizar</button>
+            <button type="button" class="api-btn" id="btn-api-settings" title="Configurar API y proxy CORS">⚙ API</button>
+          </div>
+        </div>
+
+        <div class="chart-metrics">
+          <div class="metric-box">
+            <div class="m-label" id="m-current-label">Último cierre</div>
+            <div class="m-val cyan" id="m-current-val">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label" id="m-period-label">Variación período</div>
+            <div class="m-val" id="m-period-val">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label">Impacto evento</div>
+            <div class="m-val" id="m-impact-val">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label">Eventos registrados</div>
+            <div class="m-val" id="m-events-val">0</div>
+          </div>
+        </div>
+
+        <div class="chart-canvas-wrap">
+          <canvas id="stockChart"></canvas>
+          <div id="chart-fallback" class="cdn-error" style="display: none;">
+            No se pudo cargar Chart.js desde CDN. Verificá tu conexión a internet para visualizar los gráficos interactivos.
+          </div>
+        </div>
+
+        <div class="chart-footnote">
+          <span id="chart-note">Línea punteada roja: mes del incidente de ciberseguridad confirmado.</span>
+          <span class="mono" style="color: var(--text-muted);">Datos bursátiles de referencia ilustrativa para portfolio</span>
+        </div>
+
+        <div class="incident-timeline" id="incident-timeline"></div>
+      </div>
+
+      <!-- Side Summary Panels -->
+      <aside class="side-stack">
+        <div class="panel">
+          <div class="mini-panel-title">Estado del panel</div>
+          <div class="mini-panel-sub">Distribución de postura de ciberseguridad</div>
+          <div class="donut-wrap">
+            <canvas id="statusDonut"></canvas>
+          </div>
+          <div class="legend-list" id="status-legend"></div>
+        </div>
+
+        <div class="panel">
+          <div class="mini-panel-title">Sectores MSCI Merval</div>
+          <div class="mini-panel-sub">Ponderación base Oct 2026 (cap máx. 15%)</div>
+          <div class="donut-wrap">
+            <canvas id="sectorDonut"></canvas>
+          </div>
+          <div class="legend-list" id="sector-legend"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- MAPA DE CALOR POR SECTOR -->
+    <section class="heatmap-panel" id="heatmap-section" aria-label="Mapa de calor por sector">
+      <div class="heatmap-header">
+        <div class="heatmap-title-wrap">
+          <h2>Mapa de calor por sector</h2>
+          <p>Tamaño proporcional al peso en el MSCI Merval (y destaque para referencias activas). Clic en empresa para detalle y fuentes; clic en sector para filtrar la tabla.</p>
+        </div>
+
+        <div class="heatmap-controls">
+          <div class="segmented" role="tablist" aria-label="Modo del mapa de calor">
+            <button class="seg-btn active" data-heatmap-mode="status" type="button">Postura Cyber</button>
+            <button class="seg-btn" data-heatmap-mode="perf" type="button">Rendimiento 12M</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="heatmap-grid" id="sector-heatmap-grid"></div>
+
+      <div class="hm-legend" id="sector-heatmap-legend"></div>
+    </section>
+
+    <!-- TABLA INTERACTIVA -->
+    <section class="table-panel" aria-label="Tabla interactiva de empresas">
+      <div class="table-toolbar">
+        <div class="toolbar-top">
+          <div class="toolbar-title-wrap">
+            <h2>Empresas monitoreadas</h2>
+            <p>Seleccioná cualquier fila para inspeccionar su serie histórica y eventos de seguridad.</p>
+          </div>
+
+          <div class="segmented" role="tablist" aria-label="Universo de empresas">
+            <button class="seg-btn active" data-universe="all" type="button">Todas (21)</button>
+            <button class="seg-btn" data-universe="merval" type="button">MSCI Merval (19)</button>
+            <button class="seg-btn" data-universe="ref" type="button">Referencias AR (2)</button>
+          </div>
+        </div>
+
+        <div class="filters-row">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="text" id="search-input" class="input-ctrl" placeholder="Buscar por ticker, empresa o incidente (ej: MELI, Lapsus$, banco)..." autocomplete="off" />
+          </div>
+
+          <select id="sector-filter" class="select-ctrl" aria-label="Filtrar por sector">
+            <option value="todos">Sector: Todos</option>
+          </select>
+
+          <button type="button" id="reset-filters-btn" class="btn-reset">Limpiar filtros</button>
+        </div>
+
+        <div class="filter-pills" id="status-filter-pills" role="group" aria-label="Filtrar por estado">
+          <button class="pill-btn active" data-status="todos" type="button">Todos</button>
+          <button class="pill-btn" data-status="incidente" type="button">🔴 Incidente Activo</button>
+          <button class="pill-btn" data-status="monitoreo" type="button">🟡 Monitoreo</button>
+          <button class="pill-btn" data-status="seguro" type="button">🟢 Seguro</button>
+          <button class="pill-btn" data-status="sin_datos" type="button">⚪ Sin Datos</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="ticker">Ticker <span class="sort-arrow"></span></th>
+              <th class="sortable" data-sort="name">Empresa <span class="sort-arrow"></span></th>
+              <th class="sortable" data-sort="sector">Sector <span class="sort-arrow"></span></th>
+              <th class="sortable" data-sort="indexWeight">Peso Merval <span class="sort-arrow"></span></th>
+              <th class="sortable" data-sort="statusOrder">Estado <span class="sort-arrow"></span></th>
+              <th class="sortable" data-sort="change12m">Var. 12M <span class="sort-arrow"></span></th>
+              <th>Detalle del incidente / Observación</th>
+            </tr>
+          </thead>
+          <tbody id="companies-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <span id="table-count-label">Mostrando 21 de 21 empresas</span>
+        <span class="mono">Tip: clic en encabezados para ordenar · clic en fila para ver detalle y fuentes</span>
+      </div>
+    </section>
+
+    <!-- FOOTER / DISCLAIMER -->
+    <footer class="footer">
+      <div>
+        <strong>Nota metodológica:</strong> El índice <strong>MSCI Merval</strong> (19 empresas, cap individual 15%) es administrado por MSCI junto a BYMA desde octubre 2026. <strong>MELI</strong> (NASDAQ/CEDEAR) y <strong>Coto</strong> (retail privado) se incluyen como referencias clave de alto impacto cibernético en Argentina. Las series mensuales de precios son valores de referencia ilustrativos para demostración de portfolio; para Coto se grafica un índice operativo de disponibilidad digital.
+      </div>
+      <div class="footer-links">
+        <span class="mono">Vanilla HTML/CSS/JS · Chart.js</span>
+        <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">↑ Volver arriba</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL DE DETALLE DEL INCIDENTE Y FUENTES -->
+  <div class="modal-backdrop" id="company-modal" role="dialog" aria-modal="true" aria-labelledby="modal-company-title" aria-hidden="true">
+    <div class="modal-dialog" id="modal-dialog-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-title-row">
+            <span class="modal-ticker" id="modal-ticker">MELI</span>
+            <h2 class="modal-company-name" id="modal-company-title">MercadoLibre, Inc.</h2>
+            <span id="modal-status-badge"></span>
+          </div>
+          <div class="modal-sub" id="modal-subtitle"></div>
+        </div>
+        <button type="button" class="modal-close" id="modal-close-btn" aria-label="Cerrar modal">&times;</button>
+      </div>
+
+      <div class="modal-body" id="modal-body-content"></div>
+
+      <div class="modal-footer">
+        <span class="mono" style="font-size:0.74rem;color:var(--text-muted);" id="modal-updated-label">Actualizado: Dic 2026</span>
+        <div class="modal-footer-actions">
+          <button type="button" class="btn-secondary" id="modal-close-footer">Cerrar</button>
+          <button type="button" class="btn-ghost" id="modal-focus-chart-btn">Ver impacto en gráfico →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIGURACIÓN DE JSON REMOTO -->
+  <div class="modal-backdrop" id="remote-modal" role="dialog" aria-modal="true" aria-labelledby="remote-modal-title" aria-hidden="true">
+    <div class="modal-dialog" style="max-width:580px;">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-title-row">
+            <span class="modal-ticker">JSON</span>
+            <h2 class="modal-company-name" id="remote-modal-title" style="font-size:1.1rem;">Actualización automática remota</h2>
+          </div>
+          <div class="modal-sub">Actualizá incidentes, estados y fuentes sin editar <code>index.html</code></div>
+        </div>
+        <button type="button" class="modal-close" id="remote-modal-close" aria-label="Cerrar configuración JSON">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-summary-box" id="remote-modal-status-box">
+          Verificando fuente JSON remota…
+        </div>
+
+        <div class="api-form-group">
+          <label for="remote-url-input">URL del JSON remoto</label>
+          <input type="text" id="remote-url-input" class="input-ctrl mono" placeholder="./data.json o https://raw.githubusercontent.com/usuario/repo/main/data.json" autocomplete="off" />
+          <span style="font-size:0.74rem;color:var(--text-muted);line-height:1.45;">
+            Por defecto busca <code>./data.json</code> en la misma carpeta (ideal para GitHub Pages). También podés usar un <strong>GitHub Raw</strong> o un <strong>Gist raw URL</strong>. Se guarda en tu navegador (<code>localStorage</code>).
+          </span>
+        </div>
+
+        <div class="api-form-group">
+          <label for="remote-interval-select">Intervalo de actualización automática</label>
+          <select id="remote-interval-select" class="select-ctrl">
+            <option value="0">Desactivado (solo al abrir / manual)</option>
+            <option value="60000">Cada 1 minuto</option>
+            <option value="300000">Cada 5 minutos (recomendado)</option>
+            <option value="900000">Cada 15 minutos</option>
+            <option value="1800000">Cada 30 minutos</option>
+            <option value="3600000">Cada 1 hora</option>
+          </select>
+        </div>
+
+        <div class="modal-verification">
+          <strong>Fusión inteligente:</strong> el JSON remoto puede incluir las 21 empresas completas <em>o solo las que cambiaron</em> (por ejemplo, un nuevo incidente con <code>ticker</code>, <code>status</code>, <code>incidentSummary</code>, <code>incidents</code> y <code>sources</code>). Los campos no incluidos conservan sus valores base.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="remote-download-btn">Descargar data.json</button>
+        <div class="modal-footer-actions">
+          <button type="button" class="btn-secondary" id="remote-sync-now-btn">↻ Sincronizar ahora</button>
+          <button type="button" class="btn-ghost" id="remote-save-btn">Guardar y aplicar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIGURACIÓN DE API -->
+  <div class="modal-backdrop" id="api-modal" role="dialog" aria-modal="true" aria-labelledby="api-modal-title" aria-hidden="true">
+    <div class="modal-dialog" style="max-width:560px;">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-title-row">
+            <span class="modal-ticker">API</span>
+            <h2 class="modal-company-name" id="api-modal-title" style="font-size:1.1rem;">Conexión de cotizaciones reales</h2>
+          </div>
+          <div class="modal-sub">Data912 (<code>data912.com</code>) — Acciones BYMA y CEDEARs sin API key</div>
+        </div>
+        <button type="button" class="modal-close" id="api-modal-close" aria-label="Cerrar configuración de API">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-summary-box" id="api-modal-status-box">
+          Verificando estado de conexión…
+        </div>
+
+        <div class="api-form-group">
+          <label>Endpoint activo para la empresa seleccionada</label>
+          <div class="api-code-box" id="api-modal-endpoint">—</div>
+        </div>
+
+        <div class="api-form-group">
+          <label for="api-proxy-input">Proxy CORS opcional (para GitHub Pages o si el navegador bloquea CORS)</label>
+          <input type="text" id="api-proxy-input" class="input-ctrl mono" placeholder="Ej: https://tu-worker.workers.dev/?url=" autocomplete="off" />
+          <span style="font-size:0.74rem;color:var(--text-muted);line-height:1.45;">
+            Se guarda solo en tu navegador (<code>localStorage</code>). Dejalo vacío para consultar <code>data912.com</code> de forma directa. Si el navegador bloquea CORS, el gráfico usa automáticamente la serie de referencia para no quedar vacío.
+          </span>
+        </div>
+
+        <div class="modal-verification">
+          <strong>Nota técnica:</strong> En <strong>MELI</strong> y <strong>VIST</strong> se consulta el CEDEAR en ARS (<code>/historical/cedears/{TICKER}</code>). En el resto del panel Merval se consulta la acción local (<code>/historical/stocks/{TICKER}</code>). <strong>COTO</strong> es privada y siempre muestra su índice operativo.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="api-clear-cache-btn">Limpiar caché</button>
+        <div class="modal-footer-actions">
+          <button type="button" class="btn-secondary" id="api-modal-cancel">Cerrar</button>
+          <button type="button" class="btn-ghost" id="api-proxy-save-btn">Guardar y reconectar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // SECCIÓN DE DATOS EDITABLES (ACTUALIZAR AQUÍ)
+    // =========================================================================
+    // Para actualizar el estado de una empresa o agregar un nuevo incidente:
+    //   1. Modificá `status`: 'seguro' | 'monitoreo' | 'incidente' | 'sin_datos'
+    //   2. Editá `incidentSummary` con el resumen corto para la tabla.
+    //   3. Agregá un objeto en `incidents[]` con `labelIndex` (0..17, donde 17 = Dic 26)
+    //      o usando `monthLabel` (ej: 'Jul 26') para marcarlo en el gráfico.
+    //   4. Actualizá los valores en `priceHistory` (18 meses: Jul 25 → Dic 26).
+    // =========================================================================
+
+    // =========================================================================
+    // CONFIGURACIÓN DE JSON REMOTO (AUTO-ACTUALIZACIÓN DE INCIDENTES)
+    // =========================================================================
+    const REMOTE_DATA_CONFIG = {
+      enabled: true,
+      // './data.json' carga el archivo en la misma carpeta en GitHub Pages.
+      // También podés pegar una URL raw de GitHub o un Gist público.
+      url: './data.json',
+      // Cada cuánto volver a consultar el JSON (ms). 0 = solo al abrir/manual.
+      autoRefreshMs: 5 * 60 * 1000,
+      timeoutMs: 7000
+    };
+
+    const REMOTE_URL_KEY = 'arg_cyberwatch_remote_json_url';
+    const REMOTE_INTERVAL_KEY = 'arg_cyberwatch_remote_interval_ms';
+
+    // =========================================================================
+    // CONFIGURACIÓN DE API REAL (DATA912 — BYMA / CEDEARs)
+    // =========================================================================
+    const API_CONFIG = {
+      enabled: true,
+      baseUrl: 'https://data912.com',
+      // Proxy CORS opcional por defecto (vacío = fetch directo).
+      // Ejemplo con Cloudflare Worker propio: 'https://mi-proxy.workers.dev/?url='
+      corsProxyUrl: '',
+      timeoutMs: 7000,
+      cacheTtlMs: 5 * 60 * 1000, // 5 minutos en caché
+      // Endpoints específicos para activos que se consultan como CEDEAR
+      assetTypeOverrides: {
+        MELI: 'cedears',
+        VIST: 'cedears'
+      }
+    };
+
+    const PROXY_STORAGE_KEY = 'arg_cyberwatch_cors_proxy';
+    const CACHE_PREFIX = 'arg_cyberwatch_api_v1_';
+
+    const META = {
+      updatedLabel: 'Dic 2026',
+      defaultCompany: 'MELI',
+      months18: [
+        'Jul 25', 'Ago 25', 'Sep 25', 'Oct 25', 'Nov 25', 'Dic 25',
+        'Ene 26', 'Feb 26', 'Mar 26', 'Abr 26', 'May 26', 'Jun 26',
+        'Jul 26', 'Ago 26', 'Sep 26', 'Oct 26', 'Nov 26', 'Dic 26'
+      ]
+    };
+
+    const STATUS_CONFIG = {
+      incidente: { label: 'Incidente Activo', short: 'Incidente', dot: 'red', color: '#ff5252', order: 0 },
+      monitoreo: { label: 'Monitoreo',        short: 'Monitoreo', dot: 'yellow', color: '#ffd740', order: 1 },
+      seguro:    { label: 'Seguro',           short: 'Seguro',    dot: 'green', color: '#00e676', order: 2 },
+      sin_datos: { label: 'Sin Datos',        short: 'Sin Datos', dot: 'gray', color: '#94a3b8', order: 3 }
+    };
+
+    // Fuentes base para empresas sin incidentes confirmados (se combinan con
+    // las fuentes específicas `sources[]` si una empresa las define).
+    const DEFAULT_SOURCES = {
+      merval: [
+        {
+          title: 'MSCI Merval Index — Metodología y composición',
+          publisher: 'msci.com',
+          url: 'https://www.msci.com',
+          date: 'Oct 2026',
+          type: 'Índice'
+        },
+        {
+          title: 'Bolsas y Mercados Argentinos (BYMA) — Panel Líder',
+          publisher: 'byma.com.ar',
+          url: 'https://www.byma.com.ar',
+          date: 'Dic 2026',
+          type: 'Índice'
+        }
+      ],
+      certAr: {
+        title: 'CERT.ar — Alertas y recomendaciones de ciberseguridad',
+        publisher: 'argentina.gob.ar',
+        url: 'https://www.argentina.gob.ar/jefatura/innovacion-ciencia-y-tecnologia/ciberseguridad/cert-ar',
+        date: '2026',
+        type: 'Regulador / Sector'
+      },
+      bcra: {
+        title: 'Banco Central (BCRA) — Ciberseguridad y prevención de fraudes',
+        publisher: 'bcra.gob.ar',
+        url: 'https://www.bcra.gob.ar',
+        date: '2026',
+        type: 'Regulador / Sector'
+      }
+    };
+
+    const COMPANIES = [
+      // -----------------------------------------------------------------------
+      // REFERENCIAS DE ALTO IMPACTO (INCIDENTES ACTIVOS)
+      // -----------------------------------------------------------------------
+      {
+        ticker: 'MELI',
+        name: 'MercadoLibre, Inc.',
+        sector: 'E-commerce & Fintech',
+        universe: 'ref',
+        listing: 'NASDAQ · CEDEAR',
+        indexWeight: null,
+        status: 'incidente',
+        currencyPrefix: 'USD ',
+        currencySuffix: '',
+        unitLabel: 'Acción NASDAQ en USD',
+        priceHistory: [
+          2395, 2320, 2245, 2190, 2110, 2065,
+          1980, 1895, 1740, 1815, 1860, 1912,
+          1628, 1665, 1590, 1535, 1488, 1445
+        ],
+        // Zoom diario alrededor del hackeo confirmado en julio 2026
+        dailyZoom: {
+          title: 'Zoom diario — Caída tras hackeo (Jul 2026)',
+          labels: ['29 Jun', '30 Jun', '01 Jul', '02 Jul', '03 Jul', '06 Jul', '07 Jul', '08 Jul', '09 Jul', '10 Jul', '13 Jul', '14 Jul', '15 Jul', '16 Jul', '17 Jul'],
+          values: [1908, 1912, 1924, 1918, 1905, 1882, 1629, 1598, 1615, 1632, 1648, 1619, 1634, 1626, 1628],
+          incidentLabel: '07 Jul',
+          incidentBadge: '-13,4% en 1 día',
+          incidentNote: 'Publicación en leak site (The Gentlemen) y confirmación del acceso a datos de ~300K usuarios.'
+        },
+        featuredImpact: '-13,4% caída en 1 día (Jul 2026)',
+        featuredDate: 'Jul 2026',
+        incidentSummary: 'Hackeo confirmado jul 2026 por Lapsus$ (~300K usuarios afectados) + amenaza ransomware The Gentlemen. La acción cayó >13% en un día.',
+        incidentMeta: {
+          severityLabel: 'Crítica',
+          actor: 'The Gentlemen (extorsión) · antecedente LAPSUS$ (2022)',
+          vector: 'Leak site / extorsión de datos y riesgo de phishing dirigido',
+          scope: 'Listado de mercadolibre.com.ar · ~300K usuarios en referencia histórica',
+          verificationNote: 'Distintos reportes de threat intelligence de julio 2026 documentaron la aparición de MercadoLibre Argentina en el leak site de The Gentlemen; varios resúmenes mezclaron ese episodio con la cifra de ~300.000 usuarios del incidente confirmado de LAPSUS$ en marzo de 2022. Se listan ambas referencias para transparencia analítica.'
+        },
+        sources: [
+          {
+            title: 'SOCRadar — Mercado Libre Data Breach Analysis',
+            publisher: 'socradar.io',
+            url: 'https://socradar.io/labs/mercadolibre-com-ar-data-breach/',
+            date: 'Jul 2026',
+            type: 'Threat Intel'
+          },
+          {
+            title: 'The Gentlemen amenaza con filtrar datos de Mercado Libre Argentina',
+            publisher: 'fortunaypoder.com',
+            url: 'https://fortunaypoder.com/the-gentlemen-amenaza-con-filtrar-datos-de-mercado-libre-argentina-tras-presunto-ciberataque/',
+            date: 'Jul 2026',
+            type: 'Prensa'
+          },
+          {
+            title: 'CiberLatam — Seguimiento de amenazas y reportes regionales',
+            publisher: 'ciberlatam.com',
+            url: 'https://ciberlatam.com',
+            date: 'Jul 2026',
+            type: 'Threat Intel'
+          },
+          {
+            title: 'Entrepreneur — Antecedente histórico LAPSUS$ (~300K usuarios)',
+            publisher: 'entrepreneur.com',
+            url: 'https://www.entrepreneur.com',
+            date: 'Mar 2022',
+            type: 'Antecedente'
+          }
+        ],
+        incidents: [
+          {
+            date: '06–07 Jul 2026',
+            monthLabel: 'Jul 26',
+            severity: 'critical',
+            title: 'Brecha de datos y extorsión (Lapsus$ / The Gentlemen)',
+            detail: 'Acceso no autorizado a porción de código fuente y registros de ~300.000 usuarios (cifra histórica de referencia). Sin compromiso reportado de contraseñas, saldos ni tarjetas, pero con fuerte riesgo de phishing dirigido y reacción bajista inmediata en el escenario modelado.',
+            impact: '-13,4% (1 día)'
+          }
+        ]
+      },
+      {
+        ticker: 'COTO',
+        name: 'Coto C.I.C.S.A.',
+        sector: 'Retail & Consumo',
+        universe: 'ref',
+        listing: 'Privada · Retail AR',
+        indexWeight: null,
+        status: 'incidente',
+        currencyPrefix: 'Idx ',
+        currencySuffix: '',
+        unitLabel: 'Índice de disponibilidad digital (Base 100)',
+        isOperationalIndex: true,
+        priceHistory: [
+          99.4, 99.6, 99.2, 99.5, 99.8, 99.1,
+          99.5, 99.7, 99.3, 99.6, 99.4, 99.8,
+          99.5, 99.2, 99.6, 99.4, 98.9, 34.0
+        ],
+        dailyZoom: {
+          title: 'Zoom diario — Suspensión Coto Digital (Dic 2026)',
+          labels: ['10 Dic', '11 Dic', '12 Dic', '13 Dic', '14 Dic', '15 Dic', '16 Dic', '17 Dic', '18 Dic', '19 Dic', '20 Dic', '21 Dic'],
+          values: [99.5, 99.4, 99.6, 99.2, 99.5, 99.1, 99.3, 98.8, 96.4, 22.0, 18.0, 20.0],
+          incidentLabel: '19 Dic',
+          incidentBadge: 'E-commerce suspendido',
+          incidentNote: 'Suspensión preventiva de Coto Digital en plena semana pico de compras navideñas.'
+        },
+        featuredImpact: 'Coto Digital suspendido (Pico Navidad)',
+        featuredDate: 'Dic 2026',
+        incidentSummary: 'Ciberataque activo dic 2026. Plataforma Coto Digital suspendida preventivamente tras detectarse actividad inusual en sistemas de TI.',
+        incidentMeta: {
+          severityLabel: 'Crítica',
+          actor: 'No atribuido públicamente',
+          vector: 'Actividades inusuales en sistemas de TI / contención preventiva',
+          scope: 'Canal e-commerce Coto Digital fuera de línea en semana previa a Navidad',
+          verificationNote: 'La compañía emitió un aviso oficial informando la suspensión preventiva de compras online por actividades inusuales que podrían afectar su seguridad informática. Al no cotizar públicamente en BYMA, el gráfico refleja un índice operativo estimado de disponibilidad digital.'
+        },
+        sources: [
+          {
+            title: 'Clarín — Cobertura sobre suspensión de Coto Digital y protocolo de seguridad',
+            publisher: 'clarin.com',
+            url: 'https://www.clarin.com',
+            date: 'Dic 2026',
+            type: 'Prensa'
+          },
+          {
+            title: 'La Voz — Coto suspendió sus compras online por actividades inusuales',
+            publisher: 'lavoz.com.ar',
+            url: 'https://www.lavoz.com.ar',
+            date: 'Dic 2026',
+            type: 'Prensa'
+          },
+          {
+            title: 'Perfil — Comunicado de protección y baja preventiva en Coto Digital',
+            publisher: 'perfil.com',
+            url: 'https://www.perfil.com',
+            date: 'Dic 2026',
+            type: 'Prensa'
+          },
+          {
+            title: 'Infobae — Impacto comercial en plena temporada navideña',
+            publisher: 'infobae.com',
+            url: 'https://www.infobae.com',
+            date: 'Dic 2026',
+            type: 'Prensa'
+          }
+        ],
+        incidents: [
+          {
+            date: '19–21 Dic 2026',
+            monthLabel: 'Dic 26',
+            severity: 'critical',
+            title: 'Ciberataque activo y baja preventiva de Coto Digital',
+            detail: 'La cadena suspendió su canal de venta online ante actividad inusual en su infraestructura tecnológica, afectando el período comercial más alto del año. Empresa privada: se grafica el índice estimado de disponibilidad digital.',
+            impact: 'Servicio offline'
+          }
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // MSCI MERVAL — ENERGÍA (25,2%)
+      // -----------------------------------------------------------------------
+      {
+        ticker: 'YPFD',
+        name: 'YPF S.A.',
+        sector: 'Energía',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 14.8,
+        status: 'seguro',
+        currencyPrefix: 'ARS ',
+        currencySuffix: 'K',
+        unitLabel: 'Acción local en miles de ARS (ref.)',
+        priceHistory: [
+          39.2, 41.5, 38.8, 42.1, 44.6, 46.8,
+          45.9, 47.4, 49.1, 48.2, 51.0, 52.6,
+          50.8, 53.4, 54.9, 57.2, 58.6, 60.4
+        ],
+        incidentSummary: 'Sin incidentes públicos reportados. Controles de infraestructura crítica y monitoreo SOC activos.',
+        incidents: []
+      },
+      {
+        ticker: 'VIST',
+        name: 'Vista Energy S.A.B. de C.V.',
+        sector: 'Energía',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 10.4,
+        status: 'seguro',
+        currencyPrefix: 'ARS ',
+        currencySuffix: 'K',
+        unitLabel: 'CEDEAR/Local en miles de ARS (ref.)',
+        priceHistory: [
+          58.0, 60.4, 62.1, 59.8, 63.5, 65.2,
+          64.0, 66.8, 68.4, 67.1, 70.3, 72.0,
+          71.2, 74.5, 76.1, 77.8, 79.4, 81.2
+        ],
+        incidentSummary: 'Sin incidentes reportados en operaciones digitales ni entornos OT de Vaca Muerta.',
+        incidents: []
+      },
+
+      // -----------------------------------------------------------------------
+      // MSCI MERVAL — FINANCIERO (38,5%)
+      // -----------------------------------------------------------------------
+      {
+        ticker: 'GGAL',
+        name: 'Grupo Financiero Galicia S.A.',
+        sector: 'Financiero',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 14.5,
+        status: 'seguro',
+        currencyPrefix: 'ARS ',
+        currencySuffix: 'K',
+        unitLabel: 'Acción local en miles de ARS (ref.)',
+        priceHistory: [
+          6.8, 7.1, 6.9, 7.3, 7.6, 7.9,
+          7.7, 8.0, 8.2, 7.9, 8.4, 8.6,
+          8.3, 8.5, 8.8, 9.1, 9.3, 9.6
+        ],
+        incidentSummary: 'Sin incidentes confirmados. Mantiene campañas preventivas contra phishing bancario y suplantación.',
+        incidents: []
+      },
+      {
+        ticker: 'BMA',
+        name: 'Banco Macro S.A.',
+        sector: 'Financiero',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 12.2,
+        status: 'seguro',
+        currencyPrefix: 'ARS ',
+        currencySuffix: 'K',
+        unitLabel: 'Acción local en miles de ARS (ref.)',
+        priceHistory: [
+          8.9, 9.2, 8.8, 9.4, 9.9, 10.2,
+          9.8, 10.3, 10.6, 10.4, 10.8, 11.1,
+          10.9, 11.2, 11.5, 11.8, 12.0, 12.4
+        ],
+        incidentSummary: 'Sin incidentes reportados. Operación digital y banca móvil sin interrupciones relevantes.',
+        incidents: []
+      },
+      {
+        ticker: 'BBAR',
+        name: 'Banco BBVA Argentina S.A.',
+        sector: 'Financiero',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 5.1,
+        status: 'seguro',
+        currencyPrefix: 'ARS ',
+        currencySuffix: 'K',
+        unitLabel: 'Acción local en miles de ARS (ref.)',
+        priceHistory: [
+          5.9, 6.1, 6.0, 6.3, 6.6, 6.8,
+          6.7, 6.9, 7.2, 7.0, 7.3, 7.5,
+          7.3, 7.6, 7.8, 8.1, 8.2, 8.5
+        ],
+        incidentSummary: 'Sin incidentes públicos reportados. Alineación con estándares globales de ciberseguridad del grupo.',
+        incidents: []
+      },
+      {
+        ticker: 'SUPV',
+        name: 'Grupo Supervielle S.A.',
+        sector: 'Financiero',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 3.1,
+        status: 'monitoreo',
+        currencyPrefix: 'ARS ',
+        currencySuffix: 'K',
+        unitLabel: 'Acción local en miles de ARS (ref.)',
+        priceHistory: [
+          2.6, 2.7, 2.5, 2.8, 2.9, 3.0,
+          2.9, 3.1, 3.0, 2.95, 3.05, 3.15,
+          3.02, 2.94, 3.08, 3.18, 3.24, 3.31
+        ],
+        incidentSummary: 'Monitoreo preventivo: aumento de campañas de phishing/smishing y clones de app en banca mediana.',
+        incidentMeta: {
+          severityLabel: 'Media (Preventiva)',
+          actor: 'Campañas oportunistas de ingeniería social',
+          vector: 'Phishing, smishing y dominios apócrifos dirigidos a clientes bancarios',
+          scope: 'Riesgo de suplantación de identidad hacia usuarios; sin brecha interna confirmada'
+        },
+        incidents: [
+          {
+            date: 'Ago 2026',
+            monthLabel: 'Ago 26',
+            severity: 'warning',
+            title: 'Alerta sectorial por phishing y sitios apócrifos',
+            detail: 'Sin brecha interna confirmada. Se elevó el estado a monitoreo por incremento de campañas de ingeniería social dirigidas a clientes del sector financiero local.',
+            impact: 'Alerta preventiva'
+          }
+        ]
+      },
+      {
+        ticker: 'BYMA',
+        name: 'Bolsas y Mercados Argentinos S.A.',
+        sector: 'Financiero',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 2.4,
+        status: 'seguro',
+        currencyPrefix: 'ARS ',
+        currencySuffix: '',
+        unitLabel: 'Acción local en ARS (ref.)',
+        priceHistory: [
+          330, 342, 338, 355, 368, 382,
+          375, 390, 405, 398, 418, 430,
+          422, 438, 452, 478, 486, 498
+        ],
+        incidentSummary: 'Sin incidentes reportados. Infraestructura crítica de mercado con auditorías periódicas.',
+        incidents: []
+      },
+      {
+        ticker: 'VALO',
+        name: 'Grupo Financiero Valores S.A.',
+        sector: 'Financiero',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 1.2,
+        status: 'sin_datos',
+        currencyPrefix: 'ARS ',
+        currencySuffix: '',
+        unitLabel: 'Acción local en ARS (ref.)',
+        priceHistory: [
+          288, 294, 290, 298, 305, 312,
+          309, 314, 320, 318, 326, 332,
+          329, 335, 340, 348, 352, 358
+        ],
+        incidentSummary: 'Sin reportes públicos recientes de ciberseguridad ni divulgación detallada de incidentes.',
+        incidents: []
+      },
+
+      // -----------------------------------------------------------------------
+      // MSCI MERVAL — SERVICIOS PÚBLICOS (26,4%)
+      // -----------------------------------------------------------------------
+      {
+        ticker: 'PAMP',
+        name: 'Pampa Energía S.A.',
+        sector: 'Servicios Públicos',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 13.8,
+        status: 'seguro',
+        currencyPrefix: 'ARS ',
+        currencySuffix: 'K',
+        unitLabel: 'Acción local en miles de ARS (ref.)',
+        priceHistory: [
+          3.4, 3.55, 3.48, 3.68, 3.82, 3.96,
+          3.90, 4.08, 4.18, 4.12, 4.30, 4.42,
+          4.36, 4.52, 4.65, 4.79, 4.88, 5.04
+        ],
+        incidentSummary: 'Sin incidentes reportados. Operación integrada de generación eléctrica y gas sin alertas públicas.',
+        incidents: []
+      },
+      {
+        ticker: 'TGSU2',
+        name: 'Transportadora de Gas del Sur S.A.',
+        sector: 'Servicios Públicos',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 5.2,
+        status: 'seguro',
+        currencyPrefix: 'ARS ',
+        currencySuffix: 'K',
+        unitLabel: 'Acción local en miles de ARS (ref.)',
+        priceHistory: [
+          5.7, 5.85, 5.78, 6.02, 6.24, 6.45,
+          6.35, 6.52, 6.74, 6.60, 6.85, 7.04,
+          6.92, 7.12, 7.28, 7.46, 7.58, 7.75
+        ],
+        incidentSummary: 'Sin incidentes confirmados en sistemas de transporte ni telemetría.',
+        incidents: []
+      },
+      {
+        ticker: 'CEPU',
+        name: 'Central Puerto S.A.',
+        sector: 'Servicios Públicos',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 3.6,
+        status: 'monitoreo',
+        currencyPrefix: 'ARS ',
+        currencySuffix: 'K',
+        unitLabel: 'Acción local en miles de ARS (ref.)',
+        priceHistory: [
+          1.42, 1.48, 1.44, 1.52, 1.58, 1.63,
+          1.59, 1.66, 1.71, 1.68, 1.74, 1.78,
+          1.73, 1.76, 1.72, 1.81, 1.85, 1.89
+        ],
+        incidentSummary: 'Alerta sectorial OT/ICS: reportes regionales sobre escaneos activos contra proveedores de generación eléctrica.',
+        incidentMeta: {
+          severityLabel: 'Media (Preventiva)',
+          actor: 'Escaneos automatizados sobre infraestructura energética regional',
+          vector: 'Vulnerabilidades en entornos OT/ICS y accesos remotos expuestos',
+          scope: 'Sector eléctrico LatAm; sin afectación confirmada en Central Puerto'
+        },
+        incidents: [
+          {
+            date: 'Sep 2026',
+            monthLabel: 'Sep 26',
+            severity: 'warning',
+            title: 'Advisories OT/ICS en sector energético LatAm',
+            detail: 'Monitoreo reforzado ante vulnerabilidades críticas publicadas en equipamiento de control industrial utilizado por el sector eléctrico regional. Sin impacto confirmado en la empresa.',
+            impact: 'Vigilancia OT'
+          }
+        ]
+      },
+      {
+        ticker: 'EDN',
+        name: 'Edenor S.A.',
+        sector: 'Servicios Públicos',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 1.8,
+        status: 'monitoreo',
+        currencyPrefix: 'ARS ',
+        currencySuffix: 'K',
+        unitLabel: 'Acción local en miles de ARS (ref.)',
+        priceHistory: [
+          1.62, 1.68, 1.60, 1.71, 1.79, 1.85,
+          1.81, 1.88, 1.94, 1.90, 1.97, 2.02,
+          1.96, 2.01, 2.05, 2.09, 2.13, 2.16
+        ],
+        incidentSummary: 'Monitoreo por campañas recurrentes de phishing mediante falsas facturas y cortes programados.',
+        incidentMeta: {
+          severityLabel: 'Media (Preventiva)',
+          actor: 'Actores de fraude financiero y robo de credenciales',
+          vector: 'Correo/SMS con falsas facturas y avisos de corte',
+          scope: 'Exposición de clientes de distribuidoras eléctricas; sistemas centrales operativos'
+        },
+        incidents: [
+          {
+            date: 'Oct 2026',
+            monthLabel: 'Oct 26',
+            severity: 'warning',
+            title: 'Campaña masiva de facturas falsas',
+            detail: 'Detección de dominios fraudulentos suplantando la identidad de distribuidoras eléctricas para robo de credenciales de pago. Sin compromiso de sistemas centrales reportado.',
+            impact: 'Riesgo clientes'
+          }
+        ]
+      },
+      {
+        ticker: 'TRAN',
+        name: 'Transener S.A.',
+        sector: 'Servicios Públicos',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 0.9,
+        status: 'sin_datos',
+        currencyPrefix: 'ARS ',
+        currencySuffix: 'K',
+        unitLabel: 'Acción local en miles de ARS (ref.)',
+        priceHistory: [
+          2.05, 2.10, 2.02, 2.14, 2.21, 2.28,
+          2.25, 2.31, 2.36, 2.30, 2.38, 2.44,
+          2.40, 2.46, 2.51, 2.56, 2.60, 2.64
+        ],
+        incidentSummary: 'Sin información pública disponible sobre incidentes o postura de ciberseguridad.',
+        incidents: []
+      },
+      {
+        ticker: 'TGNO4',
+        name: 'Transportadora de Gas del Norte S.A.',
+        sector: 'Servicios Públicos',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 0.6,
+        status: 'sin_datos',
+        currencyPrefix: 'ARS ',
+        currencySuffix: 'K',
+        unitLabel: 'Acción local en miles de ARS (ref.)',
+        priceHistory: [
+          3.10, 3.18, 3.12, 3.24, 3.35, 3.42,
+          3.38, 3.45, 3.52, 3.46, 3.58, 3.65,
+          3.60, 3.68, 3.74, 3.81, 3.86, 3.92
+        ],
+        incidentSummary: 'Sin datos públicos recientes en fuentes abiertas de inteligencia de amenazas.',
+        incidents: []
+      },
+      {
+        ticker: 'METR',
+        name: 'MetroGAS S.A.',
+        sector: 'Servicios Públicos',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 0.5,
+        status: 'sin_datos',
+        currencyPrefix: 'ARS ',
+        currencySuffix: 'K',
+        unitLabel: 'Acción local en miles de ARS (ref.)',
+        priceHistory: [
+          1.82, 1.88, 1.85, 1.92, 1.98, 2.04,
+          2.00, 2.06, 2.11, 2.07, 2.15, 2.20,
+          2.16, 2.22, 2.27, 2.31, 2.36, 2.40
+        ],
+        incidentSummary: 'Sin reportes públicos verificados de incidentes en el período analizado.',
+        incidents: []
+      },
+
+      // -----------------------------------------------------------------------
+      // MSCI MERVAL — BIENES INTERMEDIOS (7,6%)
+      // -----------------------------------------------------------------------
+      {
+        ticker: 'ALUA',
+        name: 'Aluar Aluminio Argentino S.A.I.C.',
+        sector: 'Bienes Intermedios',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 3.4,
+        status: 'seguro',
+        currencyPrefix: 'ARS ',
+        currencySuffix: '',
+        unitLabel: 'Acción local en ARS (ref.)',
+        priceHistory: [
+          825, 840, 818, 855, 872, 890,
+          878, 896, 912, 905, 928, 945,
+          934, 952, 968, 984, 995, 1012
+        ],
+        incidentSummary: 'Sin incidentes públicos reportados en sistemas industriales o corporativos.',
+        incidents: []
+      },
+      {
+        ticker: 'TXAR',
+        name: 'Ternium Argentina S.A.',
+        sector: 'Bienes Intermedios',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 2.7,
+        status: 'monitoreo',
+        currencyPrefix: 'ARS ',
+        currencySuffix: '',
+        unitLabel: 'Acción local en ARS (ref.)',
+        priceHistory: [
+          785, 798, 772, 804, 815, 828,
+          810, 822, 835, 818, 830, 842,
+          825, 812, 829, 844, 852, 860
+        ],
+        incidentSummary: 'Alerta sectorial: aumento de ataques de ransomware a cadenas de suministro manufactureras y metalúrgicas en LatAm.',
+        incidentMeta: {
+          severityLabel: 'Media (Preventiva)',
+          actor: 'Grupos de ransomware enfocados en industria y logística',
+          vector: 'Compromiso de terceros / cadena de suministro industrial',
+          scope: 'Exposición sectorial en manufactura LatAm; sin incidente confirmado en la empresa'
+        },
+        incidents: [
+          {
+            date: 'Nov 2026',
+            monthLabel: 'Nov 26',
+            severity: 'warning',
+            title: 'Incremento de ransomware en manufactura regional',
+            detail: 'Sin afectación confirmada en Ternium Argentina. El estado de monitoreo refleja la exposición sectorial de plantas industriales y proveedores logísticos.',
+            impact: 'Riesgo cadena'
+          }
+        ]
+      },
+      {
+        ticker: 'LOMA',
+        name: 'Loma Negra C.I.A.S.A.',
+        sector: 'Bienes Intermedios',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 1.5,
+        status: 'sin_datos',
+        currencyPrefix: 'ARS ',
+        currencySuffix: 'K',
+        unitLabel: 'Acción local en miles de ARS (ref.)',
+        priceHistory: [
+          2.35, 2.40, 2.32, 2.46, 2.54, 2.61,
+          2.58, 2.65, 2.72, 2.67, 2.76, 2.83,
+          2.79, 2.86, 2.91, 2.98, 3.04, 3.09
+        ],
+        incidentSummary: 'Sin información pública disponible sobre postura o incidentes de ciberseguridad.',
+        incidents: []
+      },
+
+      // -----------------------------------------------------------------------
+      // MSCI MERVAL — CONSUMO BÁSICO (2,3%)
+      // -----------------------------------------------------------------------
+      {
+        ticker: 'CRES',
+        name: 'Cresud S.A.C.I.F. y A.',
+        sector: 'Consumo Básico',
+        universe: 'merval',
+        listing: 'MSCI Merval · BYMA',
+        indexWeight: 2.3,
+        status: 'sin_datos',
+        currencyPrefix: 'ARS ',
+        currencySuffix: 'K',
+        unitLabel: 'Acción local en miles de ARS (ref.)',
+        priceHistory: [
+          1.28, 1.31, 1.29, 1.34, 1.38, 1.42,
+          1.40, 1.45, 1.49, 1.46, 1.51, 1.55,
+          1.52, 1.56, 1.60, 1.68, 1.72, 1.76
+        ],
+        incidentSummary: 'Incorporada en el rebalanceo MSCI Merval oct 2026. Sin reportes públicos de incidentes.',
+        incidents: []
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO DE LA APLICACIÓN
+    // =========================================================================
+    const state = {
+      selectedTicker: META.defaultCompany,
+      range: '18m', // '12m' | '18m' | 'zoom'
+      dataMode: 'live', // 'live' (API real con fallback) | 'ref' (serie de referencia)
+      heatmapMode: 'status', // 'status' (postura cyber) | 'perf' (rendimiento 12M)
+      universe: 'all', // 'all' | 'merval' | 'ref'
+      statusFilter: 'todos',
+      sectorFilter: 'todos',
+      search: '',
+      sortBy: 'statusOrder',
+      sortDir: 'asc'
+    };
+
+    // Estado de sincronización con JSON remoto
+    const remoteState = {
+      status: 'idle', // 'idle' | 'loading' | 'ok' | 'error'
+      lastSyncAt: null,
+      lastError: '',
+      updatedCount: 0,
+      addedCount: 0,
+      activeUrl: '',
+      timerId: null
+    };
+
+    // Estado en memoria de datos reales obtenidos desde Data912
+    const apiState = {
+      historyByTicker: {}, // ticker -> { labels18, values18, dailyRows, fetchedAt, endpoint, currency }
+      liveByTicker: {},    // ticker -> { price, pctChange, volume, fetchedAt }
+      loadingTicker: null,
+      lastErrorByTicker: {},
+      snapshotStatus: 'idle', // 'idle' | 'loading' | 'ok' | 'error'
+      snapshotError: '',
+      snapshotUpdatedAt: null
+    };
+
+    let mainChart = null;
+    let statusDonutChart = null;
+    let sectorDonutChart = null;
+
+    // =========================================================================
+    // UTILIDADES
+    // =========================================================================
+    function formatPrice(company, val) {
+      const num = val >= 100
+        ? val.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 1 })
+        : val.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${company.currencyPrefix}${num}${company.currencySuffix}`;
+    }
+
+    function pctChange(from, to) {
+      if (!from) return 0;
+      return ((to - from) / from) * 100;
+    }
+
+    function formatPct(p) {
+      const sign = p > 0 ? '+' : '';
+      return `${sign}${p.toFixed(1).replace('.', ',')}%`;
+    }
+
+    function getCompanyByTicker(ticker) {
+      return COMPANIES.find(c => c.ticker === ticker) || COMPANIES[0];
+    }
+
+    function get12mChange(company) {
+      const liveSeries = getEffectiveMonthlySeries(company);
+      const vals = liveSeries.values;
+      if (vals.length >= 12) {
+        return pctChange(vals[vals.length - 12], vals[vals.length - 1]);
+      }
+      return pctChange(vals[0], vals[vals.length - 1]);
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN AUTOMÁTICA CON JSON REMOTO
+    // =========================================================================
+    function getConfiguredRemoteUrl() {
+      try {
+        const saved = localStorage.getItem(REMOTE_URL_KEY);
+        if (saved !== null && saved.trim() !== '') return saved.trim();
+      } catch (_) {}
+      return (REMOTE_DATA_CONFIG.url || '').trim();
+    }
+
+    function getConfiguredRemoteInterval() {
+      try {
+        const saved = localStorage.getItem(REMOTE_INTERVAL_KEY);
+        if (saved !== null && Number.isFinite(Number(saved))) return Math.max(0, Number(saved));
+      } catch (_) {}
+      return REMOTE_DATA_CONFIG.autoRefreshMs;
+    }
+
+    function sanitizeExternalUrl(url) {
+      if (typeof url !== 'string') return '#';
+      const trimmed = url.trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return '#';
+    }
+
+    function updateRemoteSyncUI() {
+      const pill = document.getElementById('remote-sync-pill');
+      const dot = document.getElementById('remote-sync-dot');
+      const label = document.getElementById('remote-sync-label');
+      if (!pill || !dot || !label) return;
+
+      pill.classList.remove('sync-ok', 'sync-warn', 'sync-loading');
+      dot.className = 'pulse-dot';
+
+      if (remoteState.status === 'loading') {
+        pill.classList.add('sync-loading');
+        dot.classList.add('gray');
+        label.innerHTML = 'JSON: <strong class="mono">Sync…</strong>';
+      } else if (remoteState.status === 'ok') {
+        pill.classList.add('sync-ok');
+        dot.classList.add('green');
+        label.innerHTML = `JSON: <strong class="mono">${formatClock(remoteState.lastSyncAt)}</strong>`;
+      } else if (remoteState.status === 'error') {
+        pill.classList.add('sync-warn');
+        dot.classList.add('yellow');
+        label.innerHTML = 'JSON: <strong class="mono">Local</strong>';
+      } else {
+        dot.classList.add('gray');
+        label.innerHTML = 'JSON: <strong class="mono">Local</strong>';
+      }
+    }
+
+    function applyRemoteDataset(payload) {
+      if (!payload || typeof payload !== 'object') {
+        throw new Error('Estructura JSON inválida');
+      }
+
+      if (payload.meta && typeof payload.meta === 'object') {
+        if (typeof payload.meta.updatedLabel === 'string' && payload.meta.updatedLabel.trim()) {
+          META.updatedLabel = payload.meta.updatedLabel.trim();
+        }
+        if (Array.isArray(payload.meta.months18) && payload.meta.months18.length === 18) {
+          META.months18 = payload.meta.months18.map(String);
+        }
+        if (typeof payload.meta.defaultCompany === 'string' && payload.meta.defaultCompany.trim()) {
+          META.defaultCompany = payload.meta.defaultCompany.trim().toUpperCase();
+        }
+      }
+
+      const incoming = Array.isArray(payload)
+        ? payload
+        : (Array.isArray(payload.companies) ? payload.companies : []);
+
+      let updatedCount = 0;
+      let addedCount = 0;
+
+      incoming.forEach(item => {
+        if (!item || typeof item !== 'object' || typeof item.ticker !== 'string') return;
+        const ticker = item.ticker.trim().toUpperCase();
+        if (!ticker) return;
+
+        const validStatus = item.status && STATUS_CONFIG[item.status] ? item.status : null;
+        const cleanSources = Array.isArray(item.sources)
+          ? item.sources
+              .filter(s => s && typeof s === 'object' && s.title && s.url)
+              .map(s => ({
+                title: String(s.title),
+                publisher: String(s.publisher || 'Fuente externa'),
+                url: sanitizeExternalUrl(s.url),
+                date: String(s.date || META.updatedLabel),
+                type: String(s.type || 'Referencia')
+              }))
+          : null;
+
+        const existing = COMPANIES.find(c => c.ticker === ticker);
+        if (existing) {
+          if (typeof item.name === 'string' && item.name.trim()) existing.name = item.name.trim();
+          if (typeof item.sector === 'string' && item.sector.trim()) existing.sector = item.sector.trim();
+          if (typeof item.listing === 'string' && item.listing.trim()) existing.listing = item.listing.trim();
+          if (item.universe === 'merval' || item.universe === 'ref') existing.universe = item.universe;
+          if (item.indexWeight === null || Number.isFinite(Number(item.indexWeight))) {
+            existing.indexWeight = item.indexWeight === null ? null : Number(item.indexWeight);
+          }
+          if (validStatus) existing.status = validStatus;
+          if (typeof item.incidentSummary === 'string') existing.incidentSummary = item.incidentSummary;
+          if (typeof item.featuredImpact === 'string') existing.featuredImpact = item.featuredImpact;
+          if (typeof item.featuredDate === 'string') existing.featuredDate = item.featuredDate;
+          if (item.incidentMeta && typeof item.incidentMeta === 'object') {
+            existing.incidentMeta = { ...(existing.incidentMeta || {}), ...item.incidentMeta };
+          }
+          if (Array.isArray(item.incidents)) existing.incidents = item.incidents;
+          if (cleanSources) existing.sources = cleanSources;
+          if (Array.isArray(item.priceHistory) && item.priceHistory.length === 18) {
+            existing.priceHistory = item.priceHistory.map(Number);
+          }
+          if (item.dailyZoom && Array.isArray(item.dailyZoom.labels) && Array.isArray(item.dailyZoom.values)) {
+            existing.dailyZoom = item.dailyZoom;
+          }
+          updatedCount++;
+        } else if (item.name && item.sector) {
+          COMPANIES.push({
+            ticker,
+            name: String(item.name),
+            sector: String(item.sector),
+            universe: item.universe === 'merval' ? 'merval' : 'ref',
+            listing: String(item.listing || 'Referencia AR'),
+            indexWeight: Number.isFinite(Number(item.indexWeight)) ? Number(item.indexWeight) : null,
+            status: validStatus || 'sin_datos',
+            currencyPrefix: String(item.currencyPrefix || 'ARS '),
+            currencySuffix: String(item.currencySuffix || ''),
+            unitLabel: String(item.unitLabel || 'Serie en ARS (ref.)'),
+            isOperationalIndex: Boolean(item.isOperationalIndex),
+            priceHistory: Array.isArray(item.priceHistory) && item.priceHistory.length === 18
+              ? item.priceHistory.map(Number)
+              : Array(18).fill(100),
+            dailyZoom: item.dailyZoom || undefined,
+            featuredImpact: item.featuredImpact || undefined,
+            featuredDate: item.featuredDate || META.updatedLabel,
+            incidentSummary: String(item.incidentSummary || 'Sin descripción disponible.'),
+            incidentMeta: item.incidentMeta || undefined,
+            incidents: Array.isArray(item.incidents) ? item.incidents : [],
+            sources: cleanSources || undefined
+          });
+          addedCount++;
+        }
+      });
+
+      remoteState.updatedCount = updatedCount;
+      remoteState.addedCount = addedCount;
+
+      // Re-render completo conservando filtros activos
+      const prevSector = state.sectorFilter;
+      populateSectorFilter();
+      const sectorSel = document.getElementById('sector-filter');
+      if ([...sectorSel.options].some(o => o.value === prevSector)) {
+        sectorSel.value = prevSector;
+      } else {
+        state.sectorFilter = 'todos';
+      }
+
+      renderKPIs();
+      renderActiveAlerts();
+      renderMainChart();
+      renderSideDonuts();
+      renderHeatmap();
+      renderTable();
+
+      // Si el modal de detalle está abierto, refrescar su contenido en vivo
+      if (document.getElementById('company-modal').classList.contains('open') && modalActiveTicker) {
+        openCompanyModal(modalActiveTicker);
+      }
+    }
+
+    async function loadRemoteDataset(force = false) {
+      if (!REMOTE_DATA_CONFIG.enabled) return;
+      const baseUrl = getConfiguredRemoteUrl();
+      remoteState.activeUrl = baseUrl;
+      if (!baseUrl) {
+        remoteState.status = 'idle';
+        updateRemoteSyncUI();
+        return;
+      }
+
+      remoteState.status = 'loading';
+      remoteState.lastError = '';
+      updateRemoteSyncUI();
+
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      const fetchUrl = force ? `${baseUrl}${sep}t=${Date.now()}` : baseUrl;
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), REMOTE_DATA_CONFIG.timeoutMs);
+      try {
+        const res = await fetch(fetchUrl, {
+          signal: controller.signal,
+          cache: force ? 'no-store' : 'default',
+          headers: { Accept: 'application/json' }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        applyRemoteDataset(json);
+        remoteState.status = 'ok';
+        remoteState.lastSyncAt = Date.now();
+      } catch (err) {
+        remoteState.status = 'error';
+        if (err && err.name === 'AbortError') {
+          remoteState.lastError = 'Tiempo de espera agotado';
+        } else if (window.location.protocol === 'file:' && baseUrl.startsWith('./')) {
+          remoteState.lastError = 'En file:// el navegador bloquea fetch local; funciona en GitHub Pages, localhost o con una URL https://';
+        } else {
+          remoteState.lastError = err?.message || 'No se pudo cargar el JSON remoto';
+        }
+      } finally {
+        clearTimeout(timer);
+        updateRemoteSyncUI();
+        if (document.getElementById('remote-modal').classList.contains('open')) {
+          renderRemoteModalStatus();
+        }
+      }
+    }
+
+    function scheduleRemoteAutoRefresh() {
+      if (remoteState.timerId) {
+        clearInterval(remoteState.timerId);
+        remoteState.timerId = null;
+      }
+      const intervalMs = getConfiguredRemoteInterval();
+      if (intervalMs <= 0) return;
+      remoteState.timerId = setInterval(() => {
+        if (!document.hidden) {
+          loadRemoteDataset(true);
+        }
+      }, intervalMs);
+    }
+
+    function renderRemoteModalStatus() {
+      const box = document.getElementById('remote-modal-status-box');
+      if (!box) return;
+      if (remoteState.status === 'ok') {
+        box.className = 'modal-summary-box';
+        box.style.borderColor = 'rgba(0, 230, 118, 0.35)';
+        box.style.background = 'rgba(0, 230, 118, 0.07)';
+        box.textContent = `Sincronizado correctamente a las ${formatClock(remoteState.lastSyncAt)} desde ${remoteState.activeUrl}. Empresas actualizadas: ${remoteState.updatedCount}${remoteState.addedCount ? ` · nuevas: ${remoteState.addedCount}` : ''}.`;
+      } else if (remoteState.status === 'loading') {
+        box.className = 'modal-summary-box';
+        box.style.borderColor = 'rgba(0, 212, 255, 0.32)';
+        box.style.background = 'rgba(0, 212, 255, 0.07)';
+        box.textContent = `Consultando ${remoteState.activeUrl || getConfiguredRemoteUrl()}…`;
+      } else {
+        box.className = 'modal-summary-box warning';
+        box.style.borderColor = '';
+        box.style.background = '';
+        box.textContent = remoteState.lastError
+          ? `Usando datos embebidos locales (${remoteState.lastError}).`
+          : 'Todavía no se sincronizó un JSON remoto. Actualmente se usan los datos embebidos en index.html.';
+      }
+    }
+
+    function openRemoteModal() {
+      document.getElementById('remote-url-input').value = getConfiguredRemoteUrl();
+      document.getElementById('remote-interval-select').value = String(getConfiguredRemoteInterval());
+      renderRemoteModalStatus();
+      const modal = document.getElementById('remote-modal');
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeRemoteModal() {
+      const modal = document.getElementById('remote-modal');
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      const otherOpen = document.getElementById('company-modal').classList.contains('open')
+        || document.getElementById('api-modal').classList.contains('open');
+      if (!otherOpen) document.body.style.overflow = '';
+    }
+
+    function downloadCurrentDataJson() {
+      const exportObj = {
+        meta: {
+          updatedLabel: META.updatedLabel,
+          months18: META.months18
+        },
+        companies: COMPANIES.map(c => ({
+          ticker: c.ticker,
+          name: c.name,
+          sector: c.sector,
+          universe: c.universe,
+          listing: c.listing,
+          indexWeight: c.indexWeight,
+          status: c.status,
+          featuredImpact: c.featuredImpact,
+          featuredDate: c.featuredDate,
+          incidentSummary: c.incidentSummary,
+          incidentMeta: c.incidentMeta,
+          incidents: c.incidents,
+          sources: c.sources
+        }))
+      };
+      const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // =========================================================================
+    // CAPA DE DATOS REALES: API DATA912 + CACHÉ + FALLBACK AUTOMÁTICO
+    // =========================================================================
+    const MONTH_NAMES_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+    function getConfiguredProxy() {
+      try {
+        const saved = localStorage.getItem(PROXY_STORAGE_KEY);
+        if (saved !== null) return saved.trim();
+      } catch (_) {}
+      return (API_CONFIG.corsProxyUrl || '').trim();
+    }
+
+    function buildRequestUrl(rawUrl) {
+      const proxy = getConfiguredProxy();
+      if (!proxy) return rawUrl;
+      if (proxy.includes('{url}')) {
+        return proxy.replace('{url}', encodeURIComponent(rawUrl));
+      }
+      if (proxy.endsWith('=') || proxy.endsWith('?')) {
+        return `${proxy}${encodeURIComponent(rawUrl)}`;
+      }
+      return `${proxy}${rawUrl}`;
+    }
+
+    function getCompanyAssetType(company) {
+      return API_CONFIG.assetTypeOverrides[company.ticker] || 'stocks';
+    }
+
+    function getHistoryEndpoint(company) {
+      const assetType = getCompanyAssetType(company);
+      return `${API_CONFIG.baseUrl}/historical/${assetType}/${company.ticker}`;
+    }
+
+    function readCache(key) {
+      try {
+        const raw = sessionStorage.getItem(CACHE_PREFIX + key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || (Date.now() - parsed.fetchedAt) > API_CONFIG.cacheTtlMs) return null;
+        return parsed.data;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeCache(key, data) {
+      try {
+        sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ fetchedAt: Date.now(), data }));
+      } catch (_) {}
+    }
+
+    function clearApiCache() {
+      apiState.historyByTicker = {};
+      apiState.liveByTicker = {};
+      apiState.lastErrorByTicker = {};
+      try {
+        Object.keys(sessionStorage)
+          .filter(k => k.startsWith(CACHE_PREFIX))
+          .forEach(k => sessionStorage.removeItem(k));
+      } catch (_) {}
+    }
+
+    async function fetchJsonWithTimeout(rawUrl) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), API_CONFIG.timeoutMs);
+      try {
+        const res = await fetch(buildRequestUrl(rawUrl), {
+          signal: controller.signal,
+          headers: { Accept: 'application/json' }
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return await res.json();
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('Tiempo de espera agotado');
+        }
+        throw new Error(err?.message === 'Failed to fetch'
+          ? 'CORS bloqueado o sin conexión'
+          : (err?.message || 'Error de red'));
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function parseApiDate(rawDate) {
+      if (!rawDate || typeof rawDate !== 'string') return null;
+      const clean = rawDate.trim().split('T')[0];
+      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+        const [y, m, d] = clean.split('-').map(Number);
+        return { y, m, d, key: `${y}-${String(m).padStart(2, '0')}`, sortKey: y * 10000 + m * 100 + d };
+      }
+      if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(clean)) {
+        const [d, m, y] = clean.split('/').map(Number);
+        return { y, m, d, key: `${y}-${String(m).padStart(2, '0')}`, sortKey: y * 10000 + m * 100 + d };
+      }
+      return null;
+    }
+
+    function formatMonthLabel(y, m) {
+      return `${MONTH_NAMES_ES[m - 1]} ${String(y).slice(-2)}`;
+    }
+
+    function normalizeHistoricalRows(rawArray) {
+      if (!Array.isArray(rawArray)) return null;
+      const dailyRows = rawArray
+        .map(row => {
+          const parsed = parseApiDate(row.date || row.d);
+          const close = Number(row.c ?? row.close);
+          if (!parsed || !Number.isFinite(close) || close <= 0) return null;
+          return {
+            ...parsed,
+            close,
+            open: Number(row.o ?? close),
+            high: Number(row.h ?? close),
+            low: Number(row.l ?? close),
+            volume: Number(row.v ?? 0),
+            dailyLabel: `${String(parsed.d).padStart(2, '0')} ${MONTH_NAMES_ES[parsed.m - 1]}`
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.sortKey - b.sortKey);
+
+      if (!dailyRows.length) return null;
+
+      // Tomar último cierre disponible de cada mes (máximo últimos 18 meses)
+      const byMonth = new Map();
+      dailyRows.forEach(r => byMonth.set(r.key, r));
+      const monthlyAll = Array.from(byMonth.values()).slice(-18);
+
+      return {
+        labels: monthlyAll.map(r => formatMonthLabel(r.y, r.m)),
+        values: monthlyAll.map(r => Number(r.close.toFixed(2))),
+        monthKeys: monthlyAll.map(r => r.key),
+        dailyRows,
+        lastDate: `${String(dailyRows[dailyRows.length - 1].d).padStart(2, '0')}/${String(dailyRows[dailyRows.length - 1].m).padStart(2, '0')}/${dailyRows[dailyRows.length - 1].y}`
+      };
+    }
+
+    async function loadLiveSnapshots(force = false) {
+      if (!API_CONFIG.enabled) return;
+      apiState.snapshotStatus = 'loading';
+      apiState.snapshotError = '';
+      updateApiBarUI();
+
+      try {
+        const cacheKey = 'snapshots_all';
+        let combined = !force ? readCache(cacheKey) : null;
+
+        if (!combined) {
+          const [stocksRes, cedearsRes] = await Promise.allSettled([
+            fetchJsonWithTimeout(`${API_CONFIG.baseUrl}/live/arg_stocks`),
+            fetchJsonWithTimeout(`${API_CONFIG.baseUrl}/live/arg_cedears`)
+          ]);
+          const list = [];
+          if (stocksRes.status === 'fulfilled' && Array.isArray(stocksRes.value)) {
+            list.push(...stocksRes.value.map(x => ({ ...x, _type: 'stocks' })));
+          }
+          if (cedearsRes.status === 'fulfilled' && Array.isArray(cedearsRes.value)) {
+            list.push(...cedearsRes.value.map(x => ({ ...x, _type: 'cedears' })));
+          }
+          if (!list.length) {
+            const firstErr = stocksRes.status === 'rejected' ? stocksRes.reason : cedearsRes.reason;
+            throw firstErr || new Error('Sin datos en snapshot');
+          }
+          combined = list;
+          writeCache(cacheKey, combined);
+        }
+
+        const now = Date.now();
+        combined.forEach(item => {
+          const sym = String(item.symbol || '').toUpperCase().trim();
+          const price = Number(item.c);
+          if (!sym || !Number.isFinite(price) || price <= 0) return;
+          const comp = COMPANIES.find(c => c.ticker === sym);
+          if (!comp || comp.isOperationalIndex) return;
+          const expectedType = getCompanyAssetType(comp);
+          if (item._type && item._type !== expectedType) return;
+          apiState.liveByTicker[sym] = {
+            price,
+            pctChange: Number.isFinite(Number(item.pct_change)) ? Number(item.pct_change) : null,
+            volume: Number(item.v || 0),
+            fetchedAt: now
+          };
+        });
+
+        apiState.snapshotStatus = 'ok';
+        apiState.snapshotUpdatedAt = now;
+        renderHeatmap();
+        renderTable();
+      } catch (err) {
+        apiState.snapshotStatus = 'error';
+        apiState.snapshotError = err.message || 'No disponible';
+      }
+      updateApiBarUI();
+    }
+
+    async function loadCompanyHistory(ticker, force = false) {
+      const company = getCompanyByTicker(ticker);
+      if (!API_CONFIG.enabled || company.isOperationalIndex) {
+        updateApiBarUI();
+        return null;
+      }
+
+      if (!force && apiState.historyByTicker[ticker]) {
+        updateApiBarUI();
+        return apiState.historyByTicker[ticker];
+      }
+
+      const cacheKey = `hist_${ticker}`;
+      if (!force) {
+        const cached = readCache(cacheKey);
+        if (cached) {
+          apiState.historyByTicker[ticker] = cached;
+          delete apiState.lastErrorByTicker[ticker];
+          if (state.selectedTicker === ticker && state.dataMode === 'live') {
+            renderMainChart();
+            renderTable();
+          }
+          updateApiBarUI();
+          return cached;
+        }
+      }
+
+      apiState.loadingTicker = ticker;
+      updateApiBarUI();
+
+      const endpoint = getHistoryEndpoint(company);
+      try {
+        const raw = await fetchJsonWithTimeout(endpoint);
+        const parsed = normalizeHistoricalRows(raw);
+        if (!parsed) throw new Error('Formato histórico inválido');
+
+        const entry = {
+          ...parsed,
+          endpoint,
+          fetchedAt: Date.now()
+        };
+        apiState.historyByTicker[ticker] = entry;
+        delete apiState.lastErrorByTicker[ticker];
+        writeCache(cacheKey, entry);
+        return entry;
+      } catch (err) {
+        apiState.lastErrorByTicker[ticker] = err.message || 'Error al consultar API';
+        return null;
+      } finally {
+        if (apiState.loadingTicker === ticker) {
+          apiState.loadingTicker = null;
+        }
+        if (state.selectedTicker === ticker) {
+          renderMainChart();
+          renderHeatmap();
+          renderTable();
+        }
+        updateApiBarUI();
+      }
+    }
+
+    function getEffectiveMonthlySeries(company) {
+      const apiEntry = apiState.historyByTicker[company.ticker];
+      const useLive = state.dataMode === 'live' && !company.isOperationalIndex && Boolean(apiEntry);
+      if (useLive) {
+        return {
+          isLive: true,
+          labels: apiEntry.labels,
+          values: apiEntry.values,
+          prefix: 'ARS ',
+          suffix: '',
+          unitLabel: getCompanyAssetType(company) === 'cedears'
+            ? 'API Data912 · CEDEAR real en ARS (BYMA)'
+            : 'API Data912 · Cierre real en ARS (BYMA)',
+          lastDate: apiEntry.lastDate,
+          dailyRows: apiEntry.dailyRows,
+          fetchedAt: apiEntry.fetchedAt
+        };
+      }
+      return {
+        isLive: false,
+        labels: META.months18,
+        values: company.priceHistory,
+        prefix: company.currencyPrefix,
+        suffix: company.currencySuffix,
+        unitLabel: company.unitLabel,
+        lastDate: META.updatedLabel,
+        dailyRows: null,
+        fetchedAt: null
+      };
+    }
+
+    function formatValueWithUnit(val, prefix, suffix) {
+      const num = val >= 100
+        ? val.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 1 })
+        : val.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${prefix}${num}${suffix}`;
+    }
+
+    function formatClock(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function updateApiBarUI() {
+      const company = getCompanyByTicker(state.selectedTicker);
+      const pill = document.getElementById('api-status-pill');
+      const txt = document.getElementById('api-status-text');
+      const detail = document.getElementById('api-status-detail');
+      const refreshBtn = document.getElementById('btn-api-refresh');
+      const modeLiveBtn = document.getElementById('btn-mode-live');
+      const modeRefBtn = document.getElementById('btn-mode-ref');
+
+      if (!pill || !txt || !detail) return;
+
+      modeLiveBtn.classList.toggle('active', state.dataMode === 'live');
+      modeRefBtn.classList.toggle('active', state.dataMode === 'ref');
+      refreshBtn.disabled = apiState.loadingTicker !== null;
+
+      pill.classList.remove('live', 'loading', 'fallback', 'private');
+
+      if (company.isOperationalIndex) {
+        pill.classList.add('private');
+        txt.textContent = 'Empresa privada';
+        detail.textContent = 'Sin ticker bursátil · índice operativo';
+        return;
+      }
+
+      if (state.dataMode === 'ref') {
+        pill.classList.add('fallback');
+        txt.textContent = 'Modo referencia';
+        detail.textContent = 'Serie ilustrativa seleccionada manualmente';
+        return;
+      }
+
+      if (apiState.loadingTicker === company.ticker) {
+        pill.classList.add('loading');
+        txt.textContent = `Cargando ${company.ticker}…`;
+        detail.textContent = `Consultando data912.com`;
+        return;
+      }
+
+      const apiEntry = apiState.historyByTicker[company.ticker];
+      if (apiEntry) {
+        pill.classList.add('live');
+        txt.textContent = 'API en vivo';
+        detail.textContent = `Data912 · ${apiEntry.lastDate} · act. ${formatClock(apiEntry.fetchedAt)}`;
+        return;
+      }
+
+      const errMsg = apiState.lastErrorByTicker[company.ticker];
+      pill.classList.add('fallback');
+      txt.textContent = 'Referencia local';
+      detail.textContent = errMsg
+        ? `${errMsg} · configurá proxy en ⚙ API`
+        : 'Sin conexión a API · usando serie de referencia';
+    }
+
+    function getFilteredCompanies() {
+      const q = state.search.trim().toLowerCase();
+      return COMPANIES.filter(c => {
+        if (state.universe !== 'all' && c.universe !== state.universe) return false;
+        if (state.statusFilter !== 'todos' && c.status !== state.statusFilter) return false;
+        if (state.sectorFilter !== 'todos' && c.sector !== state.sectorFilter) return false;
+        if (q) {
+          const hay = `${c.ticker} ${c.name} ${c.sector} ${c.listing} ${c.incidentSummary}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        const dir = state.sortDir === 'asc' ? 1 : -1;
+        switch (state.sortBy) {
+          case 'ticker':
+            return a.ticker.localeCompare(b.ticker) * dir;
+          case 'name':
+            return a.name.localeCompare(b.name) * dir;
+          case 'sector':
+            return a.sector.localeCompare(b.sector) * dir;
+          case 'indexWeight': {
+            const wa = a.indexWeight ?? -1;
+            const wb = b.indexWeight ?? -1;
+            return (wa - wb) * dir;
+          }
+          case 'change12m':
+            return (get12mChange(a) - get12mChange(b)) * dir;
+          case 'statusOrder':
+          default: {
+            const diff = (STATUS_CONFIG[a.status].order - STATUS_CONFIG[b.status].order) * dir;
+            if (diff !== 0) return diff;
+            return (b.indexWeight ?? 99) - (a.indexWeight ?? 99);
+          }
+        }
+      });
+    }
+
+    function createStatusBadgeHTML(status) {
+      const cfg = STATUS_CONFIG[status];
+      return `<span class="status-badge ${status}"><span class="pulse-dot ${cfg.dot}"></span>${cfg.label}</span>`;
+    }
+
+    // =========================================================================
+    // PLUGIN CANVAS: MARCADORES Y CALLOUTS DE INCIDENTES EN CHART.JS
+    // =========================================================================
+    const incidentOverlayPlugin = {
+      id: 'incidentOverlay',
+      afterDatasetsDraw(chart) {
+        const markers = chart.options.plugins?.incidentOverlay?.markers || [];
+        if (!markers.length) return;
+
+        const { ctx, chartArea, scales } = chart;
+        const xScale = scales.x;
+        const yScale = scales.y;
+        if (!xScale || !yScale) return;
+
+        ctx.save();
+        markers.forEach(m => {
+          const idx = m.index;
+          if (idx < 0 || idx >= chart.data.labels.length) return;
+
+          const x = xScale.getPixelForValue(idx);
+          const yVal = chart.data.datasets[0].data[idx];
+          const y = yScale.getPixelForValue(yVal);
+          const isCritical = m.severity === 'critical';
+          const color = isCritical ? '#ff5252' : '#ffd740';
+
+          // Zona sombreada vertical alrededor del incidente
+          const zoneHalf = isCritical ? 22 : 16;
+          const grad = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+          grad.addColorStop(0, isCritical ? 'rgba(255, 82, 82, 0.22)' : 'rgba(255, 215, 64, 0.14)');
+          grad.addColorStop(1, 'rgba(255, 82, 82, 0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(Math.max(chartArea.left, x - zoneHalf), chartArea.top, zoneHalf * 2, chartArea.bottom - chartArea.top);
+
+          // Línea vertical punteada
+          ctx.beginPath();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = isCritical ? 'rgba(255, 82, 82, 0.85)' : 'rgba(255, 215, 64, 0.75)';
+          ctx.lineWidth = isCritical ? 1.8 : 1.3;
+          ctx.moveTo(x, chartArea.top);
+          ctx.lineTo(x, chartArea.bottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Halo del marcador
+          ctx.beginPath();
+          ctx.arc(x, y, isCritical ? 13 : 9, 0, Math.PI * 2);
+          ctx.fillStyle = isCritical ? 'rgba(255, 82, 82, 0.24)' : 'rgba(255, 215, 64, 0.20)';
+          ctx.fill();
+
+          // Punto interior
+          ctx.beginPath();
+          ctx.arc(x, y, isCritical ? 6 : 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#0a0a0f';
+          ctx.stroke();
+
+          // Callout etiqueta
+          const text = m.badge;
+          ctx.font = '700 11px "JetBrains Mono", monospace';
+          const padX = 8;
+          const boxH = 22;
+          const textW = ctx.measureText(text).width;
+          const boxW = textW + padX * 2;
+
+          let boxX = x - boxW / 2;
+          if (boxX < chartArea.left + 4) boxX = chartArea.left + 4;
+          if (boxX + boxW > chartArea.right - 4) boxX = chartArea.right - boxW - 4;
+          const boxY = Math.max(chartArea.top + 6, y - 42 > chartArea.top + 6 ? y - 42 : chartArea.top + 8);
+
+          // Fondo pill
+          ctx.fillStyle = isCritical ? 'rgba(30, 12, 16, 0.94)' : 'rgba(30, 26, 12, 0.94)';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          const r = 6;
+          ctx.moveTo(boxX + r, boxY);
+          ctx.lineTo(boxX + boxW - r, boxY);
+          ctx.quadraticCurveTo(boxX + boxW, boxY, boxX + boxW, boxY + r);
+          ctx.lineTo(boxX + boxW, boxY + boxH - r);
+          ctx.quadraticCurveTo(boxX + boxW, boxY + boxH, boxX + boxW - r, boxY + boxH);
+          ctx.lineTo(boxX + r, boxY + boxH);
+          ctx.quadraticCurveTo(boxX, boxY + boxH, boxX, boxY + boxH - r);
+          ctx.lineTo(boxX, boxY + r);
+          ctx.quadraticCurveTo(boxX, boxY, boxX + r, boxY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isCritical ? '#ff8a8a' : '#ffe57f';
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left';
+          ctx.fillText(text, boxX + padX, boxY + boxH / 2 + 0.5);
+        });
+        ctx.restore();
+      }
+    };
+
+    // =========================================================================
+    // RENDER: KPIs Y ALERTAS
+    // =========================================================================
+    function renderKPIs() {
+      const total = COMPANIES.length;
+      const counts = { seguro: 0, monitoreo: 0, incidente: 0, sin_datos: 0 };
+      let mervalCount = 0;
+      COMPANIES.forEach(c => {
+        counts[c.status] = (counts[c.status] || 0) + 1;
+        if (c.universe === 'merval') mervalCount++;
+      });
+      const refCount = total - mervalCount;
+
+      document.getElementById('header-updated').textContent = META.updatedLabel;
+      document.getElementById('header-active-count').textContent = counts.incidente;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-total-foot').textContent = `${mervalCount} MSCI Merval + ${refCount} ref.`;
+
+      document.getElementById('kpi-safe').textContent = counts.seguro;
+      document.getElementById('kpi-safe-pct').textContent = `${((counts.seguro / total) * 100).toFixed(0)}% sin incidentes`;
+
+      document.getElementById('kpi-monitor').textContent = counts.monitoreo;
+      document.getElementById('kpi-monitor-pct').textContent = `${((counts.monitoreo / total) * 100).toFixed(0)}% alerta sectorial`;
+
+      document.getElementById('kpi-incident').textContent = counts.incidente;
+      document.getElementById('kpi-incident-pct').textContent = `${((counts.incidente / total) * 100).toFixed(0)}% ataque confirmado`;
+
+      document.getElementById('kpi-nodata').textContent = counts.sin_datos;
+      document.getElementById('kpi-nodata-pct').textContent = `${((counts.sin_datos / total) * 100).toFixed(0)}% sin info pública`;
+
+      // Sync active card state
+      document.querySelectorAll('.kpi-card').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.kpiStatus === state.statusFilter);
+      });
+    }
+
+    function renderActiveAlerts() {
+      const container = document.getElementById('active-alerts-container');
+      const actives = COMPANIES.filter(c => c.status === 'incidente');
+      if (!actives.length) {
+        container.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--accent-green);">🟢 No hay incidentes activos registrados actualmente.</div>`;
+        return;
+      }
+
+      container.innerHTML = actives.map(c => `
+        <article class="alert-card">
+          <div>
+            <div class="alert-top">
+              <div class="alert-company">
+                <span class="pulse-dot red" aria-hidden="true"></span>
+                <span class="alert-ticker">${c.ticker}</span>
+                <span class="alert-name">${c.name}</span>
+              </div>
+              <span class="alert-date">${c.featuredDate || META.updatedLabel}</span>
+            </div>
+            <p class="alert-desc" style="margin-top: 10px;">${c.incidentSummary}</p>
+          </div>
+          <div class="alert-bottom">
+            <span class="alert-impact">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></svg>
+              ${c.featuredImpact || 'Impacto bajo evaluación'}
+            </span>
+            <div class="alert-actions">
+              <button type="button" class="btn-secondary" data-modal-ticker="${c.ticker}">
+                Detalle y fuentes
+              </button>
+              <button type="button" class="btn-ghost" data-focus-ticker="${c.ticker}">
+                Ver impacto en gráfico →
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      container.querySelectorAll('[data-modal-ticker]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openCompanyModal(btn.dataset.modalTicker);
+        });
+      });
+
+      container.querySelectorAll('[data-focus-ticker]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ticker = btn.dataset.focusTicker;
+          state.selectedTicker = ticker;
+          state.range = '18m';
+          renderMainChart();
+          renderTable();
+          if (state.dataMode === 'live') loadCompanyHistory(ticker);
+          document.getElementById('chart-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    }
+
+    // =========================================================================
+    // RENDER: GRÁFICO PRINCIPAL
+    // =========================================================================
+    function renderMainChart() {
+      const company = getCompanyByTicker(state.selectedTicker);
+      const series = getEffectiveMonthlySeries(company);
+      const hasZoom = Boolean(company.dailyZoom);
+      if (state.range === 'zoom' && !hasZoom) {
+        state.range = '18m';
+      }
+
+      // Header info
+      document.getElementById('chart-ticker').textContent = company.ticker;
+      document.getElementById('chart-name').textContent = company.name;
+      const listingEl = document.getElementById('chart-listing');
+      listingEl.textContent = company.listing;
+      listingEl.classList.toggle('ref', company.universe === 'ref');
+
+      document.getElementById('chart-status-badge').outerHTML =
+        createStatusBadgeHTML(company.status).replace('class="status-badge', 'id="chart-status-badge" class="status-badge');
+
+      document.getElementById('chart-sector').textContent = company.sector;
+      document.getElementById('chart-weight').textContent = company.indexWeight !== null
+        ? `Peso MSCI Merval: ${company.indexWeight.toFixed(1).replace('.', ',')}%`
+        : 'Seguimiento extendido (fuera de ponderación Merval)';
+      document.getElementById('chart-unit-label').textContent = series.unitLabel;
+
+      updateApiBarUI();
+
+      // Range buttons
+      const zoomBtn = document.getElementById('btn-range-zoom');
+      zoomBtn.classList.toggle('hidden', !hasZoom);
+      document.querySelectorAll('#chart-section .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.range === state.range);
+      });
+
+      // Series & incident markers
+      let labels = [];
+      let values = [];
+      let markers = [];
+      let noteText = '';
+      let periodLabel = '';
+      let activePrefix = series.prefix;
+      let activeSuffix = series.suffix;
+
+      if (state.range === 'zoom' && hasZoom) {
+        // Si hay datos diarios reales para el mes del incidente principal, usarlos
+        const mainInc = company.incidents[0];
+        let usedRealZoom = false;
+        if (series.isLive && series.dailyRows && mainInc && mainInc.monthLabel) {
+          const mParts = mainInc.monthLabel.split(' ');
+          const mIdx = MONTH_NAMES_ES.indexOf(mParts[0]) + 1;
+          const yFull = 2000 + Number(mParts[1]);
+          const targetMonthRows = series.dailyRows.filter(r => r.y === yFull && r.m === mIdx);
+          if (targetMonthRows.length >= 5) {
+            labels = targetMonthRows.map(r => r.dailyLabel);
+            values = targetMonthRows.map(r => Number(r.close.toFixed(2)));
+            // Marcar la mayor caída diaria dentro de ese mes
+            let worstIdx = 1;
+            let worstPct = 0;
+            for (let i = 1; i < values.length; i++) {
+              const dp = pctChange(values[i - 1], values[i]);
+              if (dp < worstPct) { worstPct = dp; worstIdx = i; }
+            }
+            markers.push({
+              index: worstIdx,
+              severity: 'critical',
+              badge: `Mayor caída: ${formatPct(worstPct)}`
+            });
+            periodLabel = 'Zoom real (API)';
+            noteText = `Cotizaciones diarias reales de Data912 durante ${mainInc.monthLabel}.`;
+            usedRealZoom = true;
+          }
+        }
+        if (!usedRealZoom) {
+          labels = company.dailyZoom.labels;
+          values = company.dailyZoom.values;
+          activePrefix = company.currencyPrefix;
+          activeSuffix = company.currencySuffix;
+          const iIdx = labels.indexOf(company.dailyZoom.incidentLabel);
+          if (iIdx !== -1) {
+            markers.push({
+              index: iIdx,
+              severity: 'critical',
+              badge: company.dailyZoom.incidentBadge
+            });
+          }
+          periodLabel = 'Variación zoom';
+          noteText = company.dailyZoom.incidentNote;
+        }
+      } else {
+        const count = state.range === '12m' ? 12 : 18;
+        const startIdx = Math.max(0, series.values.length - count);
+        labels = series.labels.slice(startIdx);
+        values = series.values.slice(startIdx);
+        company.incidents.forEach(inc => {
+          const iIdx = labels.indexOf(inc.monthLabel);
+          if (iIdx !== -1) {
+            markers.push({
+              index: iIdx,
+              severity: inc.severity,
+              badge: inc.severity === 'critical' ? `${inc.monthLabel} · ${inc.impact}` : `${inc.monthLabel} · Alerta`
+            });
+          }
+        });
+        periodLabel = state.range === '12m' ? 'Variación 12M' : `Variación ${values.length}M`;
+        if (series.isLive) {
+          noteText = `Fuente: API real Data912 (último dato ${series.lastDate}).` +
+            (company.incidents.length ? ' Las líneas punteadas marcan incidentes o alertas.' : '');
+        } else {
+          noteText = company.incidents.length
+            ? 'Las líneas punteadas marcan el mes del incidente o alerta de ciberseguridad.'
+            : 'Sin incidentes públicos reportados durante el período analizado.';
+        }
+      }
+
+      document.getElementById('chart-note').textContent = noteText;
+
+      // Metrics strip
+      const liveQuote = state.dataMode === 'live' ? apiState.liveByTicker[company.ticker] : null;
+      const lastVal = liveQuote ? liveQuote.price : values[values.length - 1];
+      const firstVal = values[0];
+      const periodPct = pctChange(firstVal, lastVal);
+
+      document.getElementById('m-current-label').textContent = company.isOperationalIndex
+        ? 'Disponibilidad actual'
+        : (liveQuote ? 'Precio en vivo (API)' : (series.isLive ? 'Último cierre real' : 'Último cierre'));
+      document.getElementById('m-current-val').textContent = company.isOperationalIndex
+        ? `${lastVal.toFixed(0)}%`
+        : formatValueWithUnit(lastVal, liveQuote ? 'ARS ' : activePrefix, liveQuote ? '' : activeSuffix);
+
+      document.getElementById('m-period-label').textContent = periodLabel;
+      const pEl = document.getElementById('m-period-val');
+      pEl.textContent = formatPct(periodPct);
+      pEl.className = `m-val ${periodPct > 0.1 ? 'pos' : periodPct < -0.1 ? 'neg' : ''}`;
+
+      const impEl = document.getElementById('m-impact-val');
+      if (company.incidents.length) {
+        const mainInc = company.incidents[0];
+        impEl.textContent = mainInc.impact;
+        impEl.className = `m-val ${mainInc.severity === 'critical' ? 'neg' : 'warn'}`;
+      } else {
+        impEl.textContent = 'Ninguno';
+        impEl.className = 'm-val pos';
+      }
+
+      const evEl = document.getElementById('m-events-val');
+      evEl.textContent = company.incidents.length;
+      evEl.className = `m-val ${company.incidents.some(i => i.severity === 'critical') ? 'neg' : company.incidents.length ? 'warn' : ''}`;
+
+      // Timeline below chart
+      const timeline = document.getElementById('incident-timeline');
+      if (company.incidents.length) {
+        timeline.innerHTML = `
+          <div class="timeline-title">Cronología de seguridad — ${company.ticker}</div>
+          ${company.incidents.map(inc => `
+            <div class="timeline-item sev-${inc.severity}">
+              <div class="t-date">${inc.date}</div>
+              <div class="t-body">
+                <strong>${inc.title}</strong>
+                <span>${inc.detail}</span>
+              </div>
+              <div class="t-impact ${inc.severity === 'critical' ? 'red' : 'yellow'}">${inc.impact}</div>
+            </div>
+          `).join('')}
+        `;
+      } else {
+        timeline.innerHTML = `
+          <div class="timeline-title">Estado de seguridad — ${company.ticker}</div>
+          <div class="timeline-item">
+            <div class="t-date">${META.updatedLabel}</div>
+            <div class="t-body">
+              <strong>${company.status === 'seguro' ? 'Sin incidentes confirmados' : 'Sin información pública disponible'}</strong>
+              <span>${company.incidentSummary}</span>
+            </div>
+            <div class="t-impact ${company.status === 'seguro' ? 'green' : 'yellow'}">${company.status === 'seguro' ? 'Estable' : 'N/D'}</div>
+          </div>
+        `;
+      }
+
+      // Render Chart.js
+      if (typeof Chart === 'undefined') {
+        document.getElementById('stockChart').style.display = 'none';
+        document.getElementById('chart-fallback').style.display = 'flex';
+        return;
+      }
+
+      const lineColor = company.status === 'incidente'
+        ? '#ff5252'
+        : company.status === 'monitoreo'
+          ? '#ffd740'
+          : company.status === 'seguro'
+            ? '#00d4ff'
+            : '#94a3b8';
+
+      const ctx = document.getElementById('stockChart').getContext('2d');
+      const gradient = ctx.createLinearGradient(0, 0, 0, 320);
+      if (company.status === 'incidente') {
+        gradient.addColorStop(0, 'rgba(255, 82, 82, 0.30)');
+        gradient.addColorStop(1, 'rgba(255, 82, 82, 0.00)');
+      } else if (company.status === 'monitoreo') {
+        gradient.addColorStop(0, 'rgba(255, 215, 64, 0.22)');
+        gradient.addColorStop(1, 'rgba(255, 215, 64, 0.00)');
+      } else {
+        gradient.addColorStop(0, 'rgba(0, 212, 255, 0.24)');
+        gradient.addColorStop(1, 'rgba(0, 212, 255, 0.00)');
+      }
+
+      const pointRadius = values.map((_, i) => {
+        const match = markers.find(m => m.index === i);
+        if (match) return match.severity === 'critical' ? 6 : 5;
+        return 3;
+      });
+      const pointBg = values.map((_, i) => {
+        const match = markers.find(m => m.index === i);
+        if (match) return match.severity === 'critical' ? '#ff5252' : '#ffd740';
+        return '#0a0a0f';
+      });
+      const pointBorder = values.map((_, i) => {
+        const match = markers.find(m => m.index === i);
+        if (match) return match.severity === 'critical' ? '#ff5252' : '#ffd740';
+        return lineColor;
+      });
+
+      const minVal = Math.min(...values);
+      const maxVal = Math.max(...values);
+      const pad = Math.max((maxVal - minVal) * 0.16, company.isOperationalIndex ? 6 : maxVal * 0.04);
+
+      if (mainChart) mainChart.destroy();
+
+      mainChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: company.isOperationalIndex ? 'Disponibilidad digital' : `${company.ticker} (${activePrefix.trim()}${activeSuffix})`,
+            data: values,
+            borderColor: lineColor,
+            backgroundColor: gradient,
+            borderWidth: 2.5,
+            fill: true,
+            tension: state.range === 'zoom' ? 0.15 : 0.25,
+            pointRadius,
+            pointHoverRadius: 7,
+            pointBackgroundColor: pointBg,
+            pointBorderColor: pointBorder,
+            pointBorderWidth: 2,
+            segment: {
+              borderColor: segCtx => {
+                // Resalta en rojo intenso la caída directa al punto del incidente crítico
+                const p1Idx = segCtx.p1DataIndex;
+                const criticalHit = markers.find(m => m.severity === 'critical' && m.index === p1Idx);
+                return criticalHit ? '#ff2a2a' : lineColor;
+              },
+              borderWidth: segCtx => {
+                const p1Idx = segCtx.p1DataIndex;
+                const criticalHit = markers.find(m => m.severity === 'critical' && m.index === p1Idx);
+                return criticalHit ? 3.5 : 2.5;
+              }
+            }
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          layout: {
+            padding: { top: 20, right: 12, bottom: 4, left: 4 }
+          },
+          plugins: {
+            legend: { display: false },
+            incidentOverlay: { markers },
+            tooltip: {
+              backgroundColor: 'rgba(16, 17, 26, 0.96)',
+              titleColor: '#f1f5f9',
+              bodyColor: '#cbd5e1',
+              borderColor: 'rgba(0, 212, 255, 0.35)',
+              borderWidth: 1,
+              padding: 12,
+              cornerRadius: 8,
+              titleFont: { family: '"JetBrains Mono", monospace', size: 12, weight: '700' },
+              bodyFont: { family: '"JetBrains Mono", monospace', size: 12 },
+              callbacks: {
+                label: ctxItem => {
+                  const v = ctxItem.parsed.y;
+                  const idx = ctxItem.dataIndex;
+                  const base = company.isOperationalIndex
+                    ? ` Disponibilidad: ${v.toFixed(1)}%`
+                    : ` Precio: ${formatValueWithUnit(v, activePrefix, activeSuffix)}`;
+                  if (idx > 0) {
+                    const prev = values[idx - 1];
+                    const dPct = pctChange(prev, v);
+                    return `${base}  (${formatPct(dPct)})`;
+                  }
+                  return base;
+                },
+                afterLabel: ctxItem => {
+                  const hit = markers.find(m => m.index === ctxItem.dataIndex);
+                  if (!hit) return '';
+                  return hit.severity === 'critical'
+                    ? ` ⚠ Evento crítico: ${hit.badge}`
+                    : ` ! Alerta sectorial: ${hit.badge}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(255, 255, 255, 0.04)', drawBorder: false },
+              ticks: {
+                color: '#94a3b8',
+                font: { family: '"JetBrains Mono", monospace', size: 11 },
+                maxRotation: 0,
+                autoSkipPadding: 14
+              }
+            },
+            y: {
+              min: company.isOperationalIndex ? 0 : Math.max(0, minVal - pad),
+              max: company.isOperationalIndex ? 112 : maxVal + pad,
+              grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false },
+              ticks: {
+                color: '#94a3b8',
+                font: { family: '"JetBrains Mono", monospace', size: 11 },
+                callback: v => company.isOperationalIndex
+                  ? `${Math.round(v)}%`
+                  : formatValueWithUnit(v, activePrefix, activeSuffix)
+              }
+            }
+          }
+        },
+        plugins: [incidentOverlayPlugin]
+      });
+    }
+
+    // =========================================================================
+    // RENDER: GRÁFICOS DONUT LATERALES
+    // =========================================================================
+    function renderSideDonuts() {
+      if (typeof Chart === 'undefined') return;
+
+      // 1. Estado de ciberseguridad
+      const statusCounts = {
+        seguro: COMPANIES.filter(c => c.status === 'seguro').length,
+        monitoreo: COMPANIES.filter(c => c.status === 'monitoreo').length,
+        incidente: COMPANIES.filter(c => c.status === 'incidente').length,
+        sin_datos: COMPANIES.filter(c => c.status === 'sin_datos').length
+      };
+      const statusItems = [
+        { label: 'Seguro', value: statusCounts.seguro, color: '#00e676' },
+        { label: 'Monitoreo', value: statusCounts.monitoreo, color: '#ffd740' },
+        { label: 'Incidente Activo', value: statusCounts.incidente, color: '#ff5252' },
+        { label: 'Sin Datos', value: statusCounts.sin_datos, color: '#64748b' }
+      ];
+
+      if (statusDonutChart) statusDonutChart.destroy();
+      statusDonutChart = new Chart(document.getElementById('statusDonut').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: statusItems.map(i => i.label),
+          datasets: [{
+            data: statusItems.map(i => i.value),
+            backgroundColor: statusItems.map(i => i.color),
+            borderColor: '#131420',
+            borderWidth: 3,
+            hoverOffset: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(16, 17, 26, 0.96)',
+              borderColor: 'rgba(255,255,255,0.12)',
+              borderWidth: 1,
+              callbacks: {
+                label: ctx => ` ${ctx.label}: ${ctx.parsed} empresas`
+              }
+            }
+          }
+        }
+      });
+
+      document.getElementById('status-legend').innerHTML = statusItems.map(i => `
+        <div class="legend-row">
+          <span class="legend-left"><span class="legend-swatch" style="background:${i.color}"></span>${i.label}</span>
+          <strong>${i.value}</strong>
+        </div>
+      `).join('');
+
+      // 2. Ponderación sectorial MSCI Merval
+      const sectorWeights = {};
+      COMPANIES.filter(c => c.universe === 'merval').forEach(c => {
+        sectorWeights[c.sector] = (sectorWeights[c.sector] || 0) + (c.indexWeight || 0);
+      });
+      const sectorPalette = {
+        'Financiero': '#00d4ff',
+        'Servicios Públicos': '#ffd740',
+        'Energía': '#00e676',
+        'Bienes Intermedios': '#a78bfa',
+        'Consumo Básico': '#fb923c'
+      };
+      const sectorItems = Object.entries(sectorWeights)
+        .sort((a, b) => b[1] - a[1])
+        .map(([label, value]) => ({
+          label,
+          value: Number(value.toFixed(1)),
+          color: sectorPalette[label] || '#94a3b8'
+        }));
+
+      if (sectorDonutChart) sectorDonutChart.destroy();
+      sectorDonutChart = new Chart(document.getElementById('sectorDonut').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: sectorItems.map(i => i.label),
+          datasets: [{
+            data: sectorItems.map(i => i.value),
+            backgroundColor: sectorItems.map(i => i.color),
+            borderColor: '#131420',
+            borderWidth: 3,
+            hoverOffset: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(16, 17, 26, 0.96)',
+              borderColor: 'rgba(255,255,255,0.12)',
+              borderWidth: 1,
+              callbacks: {
+                label: ctx => ` ${ctx.label}: ${ctx.parsed.toFixed(1).replace('.', ',')}%`
+              }
+            }
+          }
+        }
+      });
+
+      document.getElementById('sector-legend').innerHTML = sectorItems.map(i => `
+        <div class="legend-row">
+          <span class="legend-left"><span class="legend-swatch" style="background:${i.color}"></span>${i.label}</span>
+          <strong>${i.value.toFixed(1).replace('.', ',')}%</strong>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // RENDER: MAPA DE CALOR POR SECTOR
+    // =========================================================================
+    function getPerfTileStyle(pct) {
+      // Escala tipo mapa de calor bursátil (-30% rojo intenso → 0% gris oscuro → +45% verde)
+      const clamped = Math.max(-35, Math.min(45, pct));
+      if (clamped < -1) {
+        const t = Math.min(1, Math.abs(clamped) / 30);
+        const alpha = (0.20 + t * 0.44).toFixed(2);
+        const bAlpha = (0.32 + t * 0.34).toFixed(2);
+        return `background: linear-gradient(145deg, rgba(239, 68, 68, ${alpha}), rgba(100, 18, 28, 0.72)); border-color: rgba(255, 82, 82, ${bAlpha});`;
+      }
+      if (clamped > 1) {
+        const t = Math.min(1, clamped / 45);
+        const alpha = (0.18 + t * 0.40).toFixed(2);
+        const bAlpha = (0.28 + t * 0.32).toFixed(2);
+        return `background: linear-gradient(145deg, rgba(0, 230, 118, ${alpha}), rgba(6, 68, 52, 0.70)); border-color: rgba(0, 230, 118, ${bAlpha});`;
+      }
+      return `background: linear-gradient(145deg, rgba(71, 85, 105, 0.30), rgba(15, 23, 42, 0.72)); border-color: rgba(148, 163, 184, 0.28);`;
+    }
+
+    function renderHeatmap() {
+      const grid = document.getElementById('sector-heatmap-grid');
+      const legend = document.getElementById('sector-heatmap-legend');
+      if (!grid || !legend) return;
+
+      // Sync mode buttons
+      document.querySelectorAll('[data-heatmap-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.heatmapMode === state.heatmapMode);
+      });
+
+      // Agrupar empresas por sector
+      const groupsMap = new Map();
+      COMPANIES.forEach(c => {
+        if (!groupsMap.has(c.sector)) {
+          groupsMap.set(c.sector, {
+            sector: c.sector,
+            companies: [],
+            totalWeight: 0,
+            hasIncident: false,
+            riskScoreSum: 0
+          });
+        }
+        const g = groupsMap.get(c.sector);
+        g.companies.push(c);
+        g.totalWeight += c.indexWeight || 0;
+        if (c.status === 'incidente') {
+          g.hasIncident = true;
+          g.riskScoreSum += 100;
+        } else if (c.status === 'monitoreo') {
+          g.riskScoreSum += 50;
+        } else if (c.status === 'sin_datos') {
+          g.riskScoreSum += 22;
+        }
+      });
+
+      // Ordenar: sectores con incidente activo arriba, luego mayor peso Merval
+      const groups = Array.from(groupsMap.values()).sort((a, b) => {
+        if (a.hasIncident !== b.hasIncident) return a.hasIncident ? -1 : 1;
+        return b.totalWeight - a.totalWeight;
+      });
+
+      // Asignar ancho en grilla de 12 columnas para equilibrar el layout
+      const getSpanClass = g => {
+        if (g.sector === 'Financiero' || g.sector === 'Servicios Públicos') return 'span-6';
+        if (g.hasIncident) return 'span-6';
+        if (g.totalWeight >= 20) return 'span-4';
+        if (g.totalWeight >= 5) return 'span-4';
+        return 'span-4';
+      };
+
+      grid.innerHTML = groups.map(g => {
+        const avgRisk = Math.round(g.riskScoreSum / g.companies.length);
+        const barColor = g.hasIncident
+          ? '#ff5252'
+          : avgRisk >= 35
+            ? '#ffd740'
+            : avgRisk >= 15
+              ? '#64748b'
+              : '#00e676';
+
+        const sortedCos = [...g.companies].sort((a, b) => {
+          const wa = a.indexWeight ?? 12;
+          const wb = b.indexWeight ?? 12;
+          return wb - wa;
+        });
+
+        const counts = {
+          incidente: g.companies.filter(c => c.status === 'incidente').length,
+          monitoreo: g.companies.filter(c => c.status === 'monitoreo').length,
+          seguro: g.companies.filter(c => c.status === 'seguro').length,
+          sin_datos: g.companies.filter(c => c.status === 'sin_datos').length
+        };
+
+        const metaText = g.totalWeight > 0
+          ? `${g.totalWeight.toFixed(1).replace('.', ',')}% Merval`
+          : 'Referencia AR';
+
+        const tilesHTML = sortedCos.map(c => {
+          const cfg = STATUS_CONFIG[c.status];
+          const chg = get12mChange(c);
+          const isSelected = c.ticker === state.selectedTicker;
+          const weightVal = c.indexWeight !== null ? c.indexWeight : 11;
+          const flexGrow = Math.max(1, Math.round(weightVal * 10) / 10);
+          const minBasis = g.companies.length === 1
+            ? '100%'
+            : (c.indexWeight !== null && c.indexWeight >= 10 ? '145px' : '98px');
+          const styleAttr = state.heatmapMode === 'perf'
+            ? `style="flex: ${flexGrow} 1 ${minBasis}; ${getPerfTileStyle(chg)}"`
+            : `style="flex: ${flexGrow} 1 ${minBasis};"`;
+          const statusClass = state.heatmapMode === 'status' ? `status-${c.status}` : '';
+          const leftMetric = c.indexWeight !== null
+            ? `${c.indexWeight.toFixed(1).replace('.', ',')}%`
+            : (c.isOperationalIndex ? 'Privada' : 'CEDEAR');
+          const rightMetric = c.isOperationalIndex
+            ? `${c.priceHistory[17].toFixed(0)}% disp.`
+            : formatPct(chg);
+          const tip = `${c.name} · ${cfg.label} · ${leftMetric} · Var. 12M: ${rightMetric}`;
+
+          return `
+            <button
+              type="button"
+              class="hm-tile ${statusClass} ${isSelected ? 'selected' : ''}"
+              data-hm-ticker="${c.ticker}"
+              title="${tip}"
+              ${styleAttr}
+            >
+              <div class="hm-tile-top">
+                <span class="hm-ticker">${c.ticker}</span>
+                <span class="pulse-dot ${cfg.dot}" aria-hidden="true"></span>
+              </div>
+              <div class="hm-tile-bottom">
+                <span class="hm-metric-left">${state.heatmapMode === 'perf' ? rightMetric : leftMetric}</span>
+                <span class="hm-metric-right">${state.heatmapMode === 'perf' ? leftMetric : rightMetric}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="heatmap-sector ${getSpanClass(g)}">
+            <button type="button" class="hm-sector-head" data-hm-sector="${g.sector}" title="Filtrar tabla por ${g.sector}">
+              <span class="hm-sector-name">${g.sector}</span>
+              <span class="hm-sector-meta">${metaText} · Riesgo ${avgRisk}/100</span>
+            </button>
+            <div class="hm-risk-bar" aria-hidden="true">
+              <span style="width:${Math.max(8, avgRisk)}%; background:${barColor};"></span>
+            </div>
+            <div class="hm-tiles">${tilesHTML}</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted);">
+              ${counts.incidente ? `<span style="color:var(--accent-red);">● ${counts.incidente} inc.</span>` : ''}
+              ${counts.monitoreo ? `<span style="color:var(--accent-yellow);">● ${counts.monitoreo} mon.</span>` : ''}
+              ${counts.seguro ? `<span style="color:var(--accent-green);">● ${counts.seguro} seg.</span>` : ''}
+              ${counts.sin_datos ? `<span>● ${counts.sin_datos} s/d</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Legend
+      if (state.heatmapMode === 'status') {
+        legend.innerHTML = `
+          <div class="hm-legend-items">
+            <span class="hm-legend-chip"><span class="hm-swatch" style="background:#ff5252;"></span>Incidente Activo</span>
+            <span class="hm-legend-chip"><span class="hm-swatch" style="background:#ffd740;"></span>Monitoreo sectorial</span>
+            <span class="hm-legend-chip"><span class="hm-swatch" style="background:#00e676;"></span>Seguro</span>
+            <span class="hm-legend-chip"><span class="hm-swatch" style="background:#64748b;"></span>Sin Datos</span>
+          </div>
+          <span class="mono" style="font-size:0.71rem;">Índice de riesgo por sector (0–100)</span>
+        `;
+      } else {
+        legend.innerHTML = `
+          <div class="hm-scale-bar">
+            <span>-30%</span>
+            <span class="hm-gradient" aria-hidden="true"></span>
+            <span>+45%</span>
+          </div>
+          <span class="mono" style="font-size:0.71rem;">Color según variación 12M (API real si está activa) · Punto = estado cyber</span>
+        `;
+      }
+
+      // Click handlers
+      grid.querySelectorAll('[data-hm-ticker]').forEach(tile => {
+        tile.addEventListener('click', () => {
+          const ticker = tile.dataset.hmTicker;
+          state.selectedTicker = ticker;
+          const comp = getCompanyByTicker(ticker);
+          if (state.range === 'zoom' && !comp.dailyZoom) state.range = '18m';
+          renderMainChart();
+          renderHeatmap();
+          renderTable();
+          if (state.dataMode === 'live') loadCompanyHistory(ticker);
+          openCompanyModal(ticker);
+        });
+      });
+
+      grid.querySelectorAll('[data-hm-sector]').forEach(head => {
+        head.addEventListener('click', () => {
+          const sec = head.dataset.hmSector;
+          state.sectorFilter = sec;
+          document.getElementById('sector-filter').value = sec;
+          renderTable();
+          document.querySelector('.table-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    }
+
+    // =========================================================================
+    // RENDER: TABLA INTERACTIVA Y FILTROS
+    // =========================================================================
+    function populateSectorFilter() {
+      const sel = document.getElementById('sector-filter');
+      const sectors = Array.from(new Set(COMPANIES.map(c => c.sector))).sort();
+      sel.innerHTML = `<option value="todos">Sector: Todos</option>` +
+        sectors.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+
+    function renderTable() {
+      const rows = getFilteredCompanies();
+      const tbody = document.getElementById('companies-tbody');
+
+      // Update sort header arrows
+      document.querySelectorAll('thead th.sortable').forEach(th => {
+        const key = th.dataset.sort;
+        const active = key === state.sortBy;
+        th.classList.toggle('sorted', active);
+        const arrow = th.querySelector('.sort-arrow');
+        arrow.textContent = active ? (state.sortDir === 'asc' ? '▲' : '▼') : '↕';
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="empty-state">
+              No se encontraron empresas que coincidan con los filtros seleccionados.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = rows.map(c => {
+          const isSelected = c.ticker === state.selectedTicker;
+          const isIncident = c.status === 'incidente';
+          const chg = get12mChange(c);
+          const chgCls = chg > 0.1 ? 'pos' : chg < -0.1 ? 'neg' : 'flat';
+          const barWidth = c.indexWeight !== null ? Math.min(100, (c.indexWeight / 15) * 100) : 0;
+
+          return `
+            <tr class="${isSelected ? 'selected-row' : ''} ${isIncident ? 'incident-row' : ''}" data-ticker="${c.ticker}">
+              <td>
+                <div class="td-ticker">
+                  ${c.ticker}
+                </div>
+              </td>
+              <td>
+                <span class="company-cell-name">${c.name}</span>
+                <span class="company-cell-meta">${c.listing}</span>
+              </td>
+              <td><span class="sector-tag">${c.sector}</span></td>
+              <td>
+                <div class="weight-cell">
+                  ${c.indexWeight !== null
+                    ? `<span class="weight-val">${c.indexWeight.toFixed(1).replace('.', ',')}%</span>
+                       <div class="weight-bar"><span style="width:${barWidth}%"></span></div>`
+                    : `<span class="weight-val na">${c.universe === 'ref' && c.isOperationalIndex ? 'Privada' : 'CEDEAR / Ref.'}</span>`
+                  }
+                </div>
+              </td>
+              <td>${createStatusBadgeHTML(c.status)}</td>
+              <td>
+                <span class="perf-badge ${chgCls}">${c.isOperationalIndex ? `${c.priceHistory[17].toFixed(0)}% disp.` : formatPct(chg)}</span>
+                ${apiState.liveByTicker[c.ticker]
+                  ? `<span class="live-price-sub">ARS ${apiState.liveByTicker[c.ticker].price.toLocaleString('es-AR', { maximumFractionDigits: 0 })}${apiState.liveByTicker[c.ticker].pctChange !== null ? ` · ${formatPct(apiState.liveByTicker[c.ticker].pctChange)}` : ''}</span>`
+                  : ''
+                }
+              </td>
+              <td>
+                <div class="detail-cell ${isIncident ? 'incident-text' : ''}">${c.incidentSummary}</div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('tr[data-ticker]').forEach(tr => {
+          tr.addEventListener('click', () => {
+            const ticker = tr.dataset.ticker;
+            state.selectedTicker = ticker;
+            const comp = getCompanyByTicker(ticker);
+            if (state.range === 'zoom' && !comp.dailyZoom) {
+              state.range = '18m';
+            }
+            renderMainChart();
+            renderHeatmap();
+            renderTable();
+            if (state.dataMode === 'live') loadCompanyHistory(ticker);
+            openCompanyModal(ticker);
+          });
+        });
+      }
+
+      document.getElementById('table-count-label').textContent =
+        `Mostrando ${rows.length} de ${COMPANIES.length} empresas`;
+
+      // Sync filter pills
+      document.querySelectorAll('#status-filter-pills .pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.status === state.statusFilter);
+      });
+      document.querySelectorAll('[data-universe]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.universe === state.universe);
+      });
+    }
+
+    // =========================================================================
+    // MODAL: DETALLE DEL INCIDENTE Y FUENTES
+    // =========================================================================
+    let modalActiveTicker = null;
+
+    function getCompanySources(company) {
+      if (Array.isArray(company.sources) && company.sources.length) {
+        return company.sources;
+      }
+      const list = [];
+      if (company.universe === 'merval') {
+        list.push(...DEFAULT_SOURCES.merval);
+      }
+      if (company.sector === 'Financiero') {
+        list.push(DEFAULT_SOURCES.bcra);
+      }
+      list.push(DEFAULT_SOURCES.certAr);
+      return list;
+    }
+
+    function getSourceTypeClass(type) {
+      const t = (type || '').toLowerCase();
+      if (t.includes('threat')) return 'threat';
+      if (t.includes('prensa')) return 'press';
+      if (t.includes('antecedente')) return 'history';
+      return '';
+    }
+
+    function openCompanyModal(ticker) {
+      const company = getCompanyByTicker(ticker);
+      modalActiveTicker = company.ticker;
+
+      const backdrop = document.getElementById('company-modal');
+      const dialog = document.getElementById('modal-dialog-card');
+      dialog.classList.remove('is-incident', 'is-monitor');
+      if (company.status === 'incidente') dialog.classList.add('is-incident');
+      else if (company.status === 'monitoreo') dialog.classList.add('is-monitor');
+
+      document.getElementById('modal-ticker').textContent = company.ticker;
+      document.getElementById('modal-company-title').textContent = company.name;
+      document.getElementById('modal-status-badge').innerHTML = createStatusBadgeHTML(company.status);
+
+      const weightText = company.indexWeight !== null
+        ? `Peso MSCI Merval: ${company.indexWeight.toFixed(1).replace('.', ',')}%`
+        : 'Referencia extendida';
+      document.getElementById('modal-subtitle').innerHTML =
+        `<span>${company.sector}</span><span>•</span><span>${company.listing}</span><span>•</span><span class="mono">${weightText}</span>`;
+
+      document.getElementById('modal-updated-label').textContent = `Actualizado: ${META.updatedLabel}`;
+
+      const modalSeries = getEffectiveMonthlySeries(company);
+      const modalLiveQuote = state.dataMode === 'live' ? apiState.liveByTicker[company.ticker] : null;
+      const lastVal = modalLiveQuote ? modalLiveQuote.price : modalSeries.values[modalSeries.values.length - 1];
+      const modalPriceStr = company.isOperationalIndex
+        ? `${lastVal.toFixed(0)}%`
+        : formatValueWithUnit(lastVal, modalLiveQuote ? 'ARS ' : modalSeries.prefix, modalLiveQuote ? '' : modalSeries.suffix);
+      const chg12m = get12mChange(company);
+      const sevLabel = company.incidentMeta?.severityLabel
+        || (company.status === 'incidente' ? 'Crítica'
+          : company.status === 'monitoreo' ? 'Media (Preventiva)'
+            : company.status === 'seguro' ? 'Sin incidentes' : 'Sin datos');
+      const impactText = company.incidents.length ? company.incidents[0].impact : 'Ninguno';
+      const impactCls = company.status === 'incidente' ? 'neg' : company.status === 'monitoreo' ? 'warn' : company.status === 'seguro' ? 'pos' : '';
+      const sevCls = company.status === 'incidente' ? 'neg' : company.status === 'monitoreo' ? 'warn' : company.status === 'seguro' ? 'pos' : '';
+      const chgCls = chg12m > 0.1 ? 'pos' : chg12m < -0.1 ? 'neg' : '';
+
+      const meta = company.incidentMeta || {
+        actor: company.status === 'seguro' ? 'No aplica' : 'No divulgado públicamente',
+        vector: company.status === 'seguro' ? 'Sin eventos activos detectados' : 'Sin información pública confirmada',
+        scope: company.status === 'seguro' ? 'Operación normal sin afectaciones reportadas' : 'Monitoreo continuo en fuentes abiertas'
+      };
+
+      const summaryCls = company.status === 'incidente'
+        ? 'critical'
+        : company.status === 'monitoreo'
+          ? 'warning'
+          : '';
+
+      const eventsHTML = company.incidents.length
+        ? company.incidents.map(inc => `
+            <div class="timeline-item sev-${inc.severity}">
+              <div class="t-date">${inc.date}</div>
+              <div class="t-body">
+                <strong>${inc.title}</strong>
+                <span>${inc.detail}</span>
+              </div>
+              <div class="t-impact ${inc.severity === 'critical' ? 'red' : 'yellow'}">${inc.impact}</div>
+            </div>
+          `).join('')
+        : `
+            <div class="timeline-item">
+              <div class="t-date">${META.updatedLabel}</div>
+              <div class="t-body">
+                <strong>${company.status === 'seguro' ? 'Postura estable sin incidentes confirmados' : 'Sin registros públicos de ciberseguridad'}</strong>
+                <span>No se encontraron brechas confirmadas ni avisos oficiales de interrupción atribuibles a ciberataques en fuentes abiertas durante los últimos 18 meses.</span>
+              </div>
+              <div class="t-impact ${company.status === 'seguro' ? 'green' : 'yellow'}">${company.status === 'seguro' ? 'Estable' : 'N/D'}</div>
+            </div>
+          `;
+
+      const sources = getCompanySources(company);
+      const sourcesHTML = sources.map(src => `
+        <a class="source-card" href="${src.url}" target="_blank" rel="noopener noreferrer">
+          <div class="source-info">
+            <div class="source-top">
+              <span class="source-type ${getSourceTypeClass(src.type)}">${src.type}</span>
+              <span class="source-title">${src.title}</span>
+            </div>
+            <span class="source-meta">${src.publisher} · ${src.date}</span>
+          </div>
+          <span class="source-ext" aria-hidden="true">↗</span>
+        </a>
+      `).join('');
+
+      const verificationHTML = meta.verificationNote
+        ? `<div class="modal-verification"><strong>Nota de verificación:</strong> ${meta.verificationNote}</div>`
+        : '';
+
+      document.getElementById('modal-body-content').innerHTML = `
+        <div class="modal-stats">
+          <div class="modal-stat-card">
+            <div class="ms-label">Severidad</div>
+            <div class="ms-val ${sevCls}">${sevLabel}</div>
+          </div>
+          <div class="modal-stat-card">
+            <div class="ms-label">${company.isOperationalIndex ? 'Disponibilidad' : (modalLiveQuote ? 'Precio API en vivo' : (modalSeries.isLive ? 'Último cierre real' : 'Último cierre'))}</div>
+            <div class="ms-val cyan">${modalPriceStr}</div>
+          </div>
+          <div class="modal-stat-card">
+            <div class="ms-label">${company.isOperationalIndex ? 'Caída Dic 26' : 'Variación 12M'}</div>
+            <div class="ms-val ${chgCls}">${formatPct(chg12m)}</div>
+          </div>
+          <div class="modal-stat-card">
+            <div class="ms-label">Impacto evento</div>
+            <div class="ms-val ${impactCls}">${impactText}</div>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-title">Resumen ejecutivo</div>
+          <div class="modal-summary-box ${summaryCls}">${company.incidentSummary}</div>
+          ${verificationHTML}
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-title">Ficha técnica del evento / monitoreo</div>
+          <div class="modal-meta-grid">
+            <div class="meta-kv">
+              <div class="kv-k">Actor / Origen</div>
+              <div class="kv-v">${meta.actor}</div>
+            </div>
+            <div class="meta-kv">
+              <div class="kv-k">Vector / Tipo</div>
+              <div class="kv-v">${meta.vector}</div>
+            </div>
+            <div class="meta-kv" style="grid-column: 1 / -1;">
+              <div class="kv-k">Alcance / Activos</div>
+              <div class="kv-v">${meta.scope}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-title">Cronología registrada (${company.incidents.length})</div>
+          ${eventsHTML}
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-title">Fuentes y referencias (${sources.length})</div>
+          <div class="sources-list">${sourcesHTML}</div>
+        </div>
+      `;
+
+      backdrop.classList.add('open');
+      backdrop.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('modal-close-btn').focus();
+    }
+
+    function closeCompanyModal() {
+      const backdrop = document.getElementById('company-modal');
+      backdrop.classList.remove('open');
+      backdrop.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    function bindEvents() {
+      // Controles de JSON remoto (auto-actualización)
+      document.getElementById('remote-sync-pill').addEventListener('click', openRemoteModal);
+      document.getElementById('remote-modal-close').addEventListener('click', closeRemoteModal);
+      document.getElementById('remote-modal').addEventListener('click', e => {
+        if (e.target.id === 'remote-modal') closeRemoteModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && document.getElementById('remote-modal').classList.contains('open')) {
+          closeRemoteModal();
+        }
+      });
+      document.getElementById('remote-sync-now-btn').addEventListener('click', () => {
+        loadRemoteDataset(true);
+      });
+      document.getElementById('remote-download-btn').addEventListener('click', downloadCurrentDataJson);
+      document.getElementById('remote-save-btn').addEventListener('click', () => {
+        const newUrl = document.getElementById('remote-url-input').value.trim();
+        const newInterval = Number(document.getElementById('remote-interval-select').value);
+        try {
+          if (newUrl) localStorage.setItem(REMOTE_URL_KEY, newUrl);
+          else localStorage.removeItem(REMOTE_URL_KEY);
+          localStorage.setItem(REMOTE_INTERVAL_KEY, String(newInterval));
+        } catch (_) {}
+        scheduleRemoteAutoRefresh();
+        loadRemoteDataset(true);
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && getConfiguredRemoteInterval() > 0 && remoteState.lastSyncAt) {
+          if ((Date.now() - remoteState.lastSyncAt) >= getConfiguredRemoteInterval()) {
+            loadRemoteDataset(true);
+          }
+        }
+      });
+
+      // Selector de modo del mapa de calor
+      document.querySelectorAll('[data-heatmap-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.heatmapMode = btn.dataset.heatmapMode;
+          renderHeatmap();
+        });
+      });
+
+      // Controles de API y proxy CORS
+      document.querySelectorAll('[data-source-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dataMode = btn.dataset.sourceMode;
+          renderMainChart();
+          renderHeatmap();
+          renderTable();
+          if (state.dataMode === 'live') {
+            loadCompanyHistory(state.selectedTicker);
+          }
+        });
+      });
+
+      document.getElementById('btn-api-refresh').addEventListener('click', () => {
+        state.dataMode = 'live';
+        loadLiveSnapshots(true);
+        loadCompanyHistory(state.selectedTicker, true);
+      });
+
+      function openApiModal() {
+        const company = getCompanyByTicker(state.selectedTicker);
+        const proxy = getConfiguredProxy();
+        document.getElementById('api-proxy-input').value = proxy;
+        document.getElementById('api-modal-endpoint').textContent = company.isOperationalIndex
+          ? 'N/A — empresa privada (sin ticker en BYMA)'
+          : getHistoryEndpoint(company);
+
+        const box = document.getElementById('api-modal-status-box');
+        const apiEntry = apiState.historyByTicker[company.ticker];
+        const errMsg = apiState.lastErrorByTicker[company.ticker];
+        if (company.isOperationalIndex) {
+          box.className = 'modal-summary-box';
+          box.textContent = 'COTO es una empresa privada que no cotiza en BYMA. Su gráfico usa un índice operativo de disponibilidad digital.';
+        } else if (apiEntry) {
+          box.className = 'modal-summary-box';
+          box.style.borderColor = 'rgba(0, 230, 118, 0.35)';
+          box.style.background = 'rgba(0, 230, 118, 0.07)';
+          box.textContent = `Conectado correctamente a Data912. Se cargaron ${apiEntry.dailyRows.length} ruedas históricas de ${company.ticker} (último dato: ${apiEntry.lastDate}).`;
+        } else {
+          box.className = 'modal-summary-box warning';
+          box.style.borderColor = '';
+          box.style.background = '';
+          box.textContent = errMsg
+            ? `No se pudo obtener ${company.ticker} desde Data912 (${errMsg}). Actualmente se muestra la serie de referencia local. Si estás en GitHub Pages o abriste el archivo local con bloqueo CORS, configurá un proxy CORS abajo.`
+            : `Todavía no se recibieron datos reales para ${company.ticker}.`;
+        }
+
+        const modal = document.getElementById('api-modal');
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeApiModal() {
+        const modal = document.getElementById('api-modal');
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        if (!document.getElementById('company-modal').classList.contains('open')) {
+          document.body.style.overflow = '';
+        }
+      }
+
+      document.getElementById('btn-api-settings').addEventListener('click', openApiModal);
+      document.getElementById('api-modal-close').addEventListener('click', closeApiModal);
+      document.getElementById('api-modal-cancel').addEventListener('click', closeApiModal);
+      document.getElementById('api-modal').addEventListener('click', e => {
+        if (e.target.id === 'api-modal') closeApiModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && document.getElementById('api-modal').classList.contains('open')) {
+          closeApiModal();
+        }
+      });
+
+      document.getElementById('api-proxy-save-btn').addEventListener('click', () => {
+        const val = document.getElementById('api-proxy-input').value.trim();
+        try {
+          localStorage.setItem(PROXY_STORAGE_KEY, val);
+        } catch (_) {}
+        clearApiCache();
+        state.dataMode = 'live';
+        closeApiModal();
+        loadLiveSnapshots(true);
+        loadCompanyHistory(state.selectedTicker, true);
+      });
+
+      document.getElementById('api-clear-cache-btn').addEventListener('click', () => {
+        clearApiCache();
+        renderMainChart();
+        renderTable();
+        openApiModal();
+      });
+
+      // Botón "Detalle y fuentes" desde el panel del gráfico
+      document.getElementById('btn-open-chart-modal').addEventListener('click', () => {
+        openCompanyModal(state.selectedTicker);
+      });
+
+      // Controles del modal
+      document.getElementById('modal-close-btn').addEventListener('click', closeCompanyModal);
+      document.getElementById('modal-close-footer').addEventListener('click', closeCompanyModal);
+      document.getElementById('company-modal').addEventListener('click', e => {
+        if (e.target.id === 'company-modal') closeCompanyModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && document.getElementById('company-modal').classList.contains('open')) {
+          closeCompanyModal();
+        }
+      });
+      document.getElementById('modal-focus-chart-btn').addEventListener('click', () => {
+        if (modalActiveTicker) {
+          state.selectedTicker = modalActiveTicker;
+          const comp = getCompanyByTicker(modalActiveTicker);
+          if (state.range === 'zoom' && !comp.dailyZoom) state.range = '18m';
+          renderMainChart();
+          renderTable();
+          if (state.dataMode === 'live') loadCompanyHistory(modalActiveTicker);
+        }
+        closeCompanyModal();
+        document.getElementById('chart-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      // KPI cards filter by status
+      document.querySelectorAll('.kpi-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const target = card.dataset.kpiStatus;
+          state.statusFilter = (state.statusFilter === target && target !== 'todos') ? 'todos' : target;
+          renderKPIs();
+          renderTable();
+        });
+      });
+
+      // Status filter pills
+      document.querySelectorAll('#status-filter-pills .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.statusFilter = btn.dataset.status;
+          renderKPIs();
+          renderTable();
+        });
+      });
+
+      // Universe toggle
+      document.querySelectorAll('[data-universe]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.universe = btn.dataset.universe;
+          renderTable();
+        });
+      });
+
+      // Search input
+      document.getElementById('search-input').addEventListener('input', e => {
+        state.search = e.target.value;
+        renderTable();
+      });
+
+      // Sector select
+      document.getElementById('sector-filter').addEventListener('change', e => {
+        state.sectorFilter = e.target.value;
+        renderTable();
+      });
+
+      // Reset filters
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        state.universe = 'all';
+        state.statusFilter = 'todos';
+        state.sectorFilter = 'todos';
+        state.search = '';
+        document.getElementById('search-input').value = '';
+        document.getElementById('sector-filter').value = 'todos';
+        renderKPIs();
+        renderTable();
+      });
+
+      // Chart range buttons
+      document.querySelectorAll('#chart-section .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.range = btn.dataset.range;
+          renderMainChart();
+        });
+      });
+
+      // Sortable headers
+      document.querySelectorAll('thead th.sortable').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.dataset.sort;
+          if (state.sortBy === key) {
+            state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.sortBy = key;
+            state.sortDir = key === 'indexWeight' || key === 'change12m' ? 'desc' : 'asc';
+          }
+          renderTable();
+        });
+      });
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      populateSectorFilter();
+      bindEvents();
+      renderKPIs();
+      renderActiveAlerts();
+      renderMainChart();
+      renderSideDonuts();
+      renderHeatmap();
+      renderTable();
+      // Sincronizar incidentes/estados desde JSON remoto + programar auto-actualización
+      loadRemoteDataset();
+      scheduleRemoteAutoRefresh();
+      // Cargar cotizaciones reales en segundo plano (sin bloquear el primer render)
+      loadLiveSnapshots();
+      loadCompanyHistory(state.selectedTicker);
+    });
+  </script>
+</body>
+</html>
