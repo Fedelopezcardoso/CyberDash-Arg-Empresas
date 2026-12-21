@@ -2056,6 +2056,177 @@
     }
 
     /* =====================================================================
+       COMPARADOR MULTI-EMPRESA Y EXPORTACIÓN JSON
+       ===================================================================== */
+    .seg-btn.compare-btn.active {
+      background: rgba(0, 212, 255, 0.16);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0, 212, 255, 0.45);
+    }
+
+    .compare-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(0, 212, 255, 0.05);
+      border: 1px solid rgba(0, 212, 255, 0.25);
+    }
+
+    .compare-bar.open {
+      display: flex;
+    }
+
+    .compare-chips {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .compare-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 8px 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .compare-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .compare-chip-pct {
+      font-weight: 600;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .compare-chip-pct.pos { color: var(--accent-green); }
+    .compare-chip-pct.neg { color: var(--accent-red); }
+
+    .compare-remove {
+      border: none;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.85rem;
+      line-height: 1;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .compare-remove:hover {
+      background: rgba(255, 82, 82, 0.24);
+      color: #ff8a8a;
+    }
+
+    .compare-controls-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .compare-select {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .compare-select:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .compare-select:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .base100-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(0, 212, 255, 0.12);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      white-space: nowrap;
+    }
+
+    .btn-export-json {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(0, 212, 255, 0.38);
+      background: rgba(0, 212, 255, 0.08);
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-export-json:hover {
+      background: rgba(0, 212, 255, 0.18);
+      border-color: var(--accent-cyan);
+      transform: translateY(-1px);
+    }
+
+    .export-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1200;
+      padding: 10px 15px;
+      border-radius: 10px;
+      background: rgba(16, 17, 26, 0.96);
+      border: 1px solid rgba(0, 230, 118, 0.45);
+      color: #a7f3d0;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .export-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =====================================================================
        RESPONSIVE BREAKPOINTS
        ===================================================================== */
     @media (max-width: 1120px) {
@@ -2255,6 +2426,7 @@
               <button class="seg-btn" id="btn-range-12m" data-range="12m" type="button">12M</button>
               <button class="seg-btn active" id="btn-range-18m" data-range="18m" type="button">18M</button>
               <button class="seg-btn zoom-red" id="btn-range-zoom" data-range="zoom" type="button">⚡ Zoom Incidente</button>
+              <button class="seg-btn compare-btn" id="btn-toggle-compare" type="button" title="Comparar hasta 3 empresas en Base 100">⇄ Comparar</button>
             </div>
             <button class="btn-ghost" id="btn-open-chart-modal" type="button">Detalle y fuentes</button>
           </div>
@@ -2276,6 +2448,16 @@
             </div>
             <button type="button" class="api-btn" id="btn-api-refresh" title="Actualizar cotizaciones ahora">↻ Actualizar</button>
             <button type="button" class="api-btn" id="btn-api-settings" title="Configurar API y proxy CORS">⚙ API</button>
+          </div>
+        </div>
+
+        <div class="compare-bar" id="compare-bar" aria-label="Comparador multi-empresa">
+          <div class="compare-chips" id="compare-chips"></div>
+          <div class="compare-controls-right">
+            <span class="base100-badge" title="Todas las series se normalizan a 100 en el inicio del período">Base 100</span>
+            <select id="compare-add-select" class="compare-select" aria-label="Agregar empresa para comparar">
+              <option value="">+ Agregar ticker…</option>
+            </select>
           </div>
         </div>
 
@@ -2385,6 +2567,7 @@
           </select>
 
           <button type="button" id="reset-filters-btn" class="btn-reset">Limpiar filtros</button>
+          <button type="button" id="btn-export-incidents" class="btn-export-json" title="Descargar reporte estructurado de incidentes y alertas en JSON">↓ Exportar JSON</button>
         </div>
 
         <div class="filter-pills" id="status-filter-pills" role="group" aria-label="Filtrar por estado">
@@ -2451,6 +2634,7 @@
       <div class="modal-footer">
         <span class="mono" style="font-size:0.74rem;color:var(--text-muted);" id="modal-updated-label">Actualizado: Dic 2026</span>
         <div class="modal-footer-actions">
+          <button type="button" class="btn-secondary" id="modal-export-company-btn" title="Exportar ficha JSON de esta empresa">↓ JSON</button>
           <button type="button" class="btn-secondary" id="modal-close-footer">Cerrar</button>
           <button type="button" class="btn-ghost" id="modal-focus-chart-btn">Ver impacto en gráfico →</button>
         </div>
@@ -2554,6 +2738,8 @@
       </div>
     </div>
   </div>
+
+  <div class="export-toast" id="export-toast" role="status" aria-live="polite"></div>
 
   <script>
     // =========================================================================
@@ -3261,6 +3447,8 @@
     const state = {
       selectedTicker: META.defaultCompany,
       range: '18m', // '12m' | '18m' | 'zoom'
+      compareMode: false, // true = 2-3 empresas normalizadas a Base 100
+      compareTickers: ['MELI', 'YPFD', 'GGAL'],
       dataMode: 'live', // 'live' (API real con fallback) | 'ref' (serie de referencia)
       heatmapMode: 'status', // 'status' (postura cyber) | 'perf' (rendimiento 12M)
       universe: 'all', // 'all' | 'merval' | 'ref'
@@ -3270,6 +3458,8 @@
       sortBy: 'statusOrder',
       sortDir: 'asc'
     };
+
+    const COMPARE_COLORS = ['#ff5252', '#00d4ff', '#00e676'];
 
     // Estado de sincronización con JSON remoto
     const remoteState = {
@@ -3892,7 +4082,7 @@
         if (apiState.loadingTicker === ticker) {
           apiState.loadingTicker = null;
         }
-        if (state.selectedTicker === ticker) {
+        if (state.selectedTicker === ticker || (state.compareMode && state.compareTickers.includes(ticker))) {
           renderMainChart();
           renderHeatmap();
           renderTable();
@@ -4055,30 +4245,38 @@
         const yScale = scales.y;
         if (!xScale || !yScale) return;
 
+        const placedBoxes = [];
+
         ctx.save();
         markers.forEach(m => {
           const idx = m.index;
-          if (idx < 0 || idx >= chart.data.labels.length) return;
+          const dsIdx = m.datasetIndex ?? 0;
+          const ds = chart.data.datasets[dsIdx];
+          if (!ds || idx < 0 || idx >= chart.data.labels.length) return;
+
+          const yVal = ds.data[idx];
+          if (yVal === null || yVal === undefined || !Number.isFinite(yVal)) return;
 
           const x = xScale.getPixelForValue(idx);
-          const yVal = chart.data.datasets[0].data[idx];
           const y = yScale.getPixelForValue(yVal);
           const isCritical = m.severity === 'critical';
           const color = isCritical ? '#ff5252' : '#ffd740';
 
-          // Zona sombreada vertical alrededor del incidente
-          const zoneHalf = isCritical ? 22 : 16;
-          const grad = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-          grad.addColorStop(0, isCritical ? 'rgba(255, 82, 82, 0.22)' : 'rgba(255, 215, 64, 0.14)');
-          grad.addColorStop(1, 'rgba(255, 82, 82, 0)');
-          ctx.fillStyle = grad;
-          ctx.fillRect(Math.max(chartArea.left, x - zoneHalf), chartArea.top, zoneHalf * 2, chartArea.bottom - chartArea.top);
+          // Zona sombreada vertical (solo para eventos críticos o modo simple)
+          if (isCritical || !m.isCompare) {
+            const zoneHalf = isCritical ? (m.isCompare ? 14 : 22) : 16;
+            const grad = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+            grad.addColorStop(0, isCritical ? 'rgba(255, 82, 82, 0.20)' : 'rgba(255, 215, 64, 0.13)');
+            grad.addColorStop(1, 'rgba(255, 82, 82, 0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(Math.max(chartArea.left, x - zoneHalf), chartArea.top, zoneHalf * 2, chartArea.bottom - chartArea.top);
+          }
 
           // Línea vertical punteada
           ctx.beginPath();
           ctx.setLineDash([4, 4]);
-          ctx.strokeStyle = isCritical ? 'rgba(255, 82, 82, 0.85)' : 'rgba(255, 215, 64, 0.75)';
-          ctx.lineWidth = isCritical ? 1.8 : 1.3;
+          ctx.strokeStyle = isCritical ? 'rgba(255, 82, 82, 0.78)' : 'rgba(255, 215, 64, 0.65)';
+          ctx.lineWidth = isCritical ? 1.6 : 1.2;
           ctx.moveTo(x, chartArea.top);
           ctx.lineTo(x, chartArea.bottom);
           ctx.stroke();
@@ -4086,31 +4284,45 @@
 
           // Halo del marcador
           ctx.beginPath();
-          ctx.arc(x, y, isCritical ? 13 : 9, 0, Math.PI * 2);
+          ctx.arc(x, y, isCritical ? (m.isCompare ? 11 : 13) : 8.5, 0, Math.PI * 2);
           ctx.fillStyle = isCritical ? 'rgba(255, 82, 82, 0.24)' : 'rgba(255, 215, 64, 0.20)';
           ctx.fill();
 
           // Punto interior
           ctx.beginPath();
-          ctx.arc(x, y, isCritical ? 6 : 4.5, 0, Math.PI * 2);
+          ctx.arc(x, y, isCritical ? 5.5 : 4.5, 0, Math.PI * 2);
           ctx.fillStyle = color;
           ctx.fill();
           ctx.lineWidth = 2;
           ctx.strokeStyle = '#0a0a0f';
           ctx.stroke();
 
-          // Callout etiqueta
+          // Callout etiqueta (evita colisiones en modo comparador)
           const text = m.badge;
-          ctx.font = '700 11px "JetBrains Mono", monospace';
-          const padX = 8;
-          const boxH = 22;
+          ctx.font = '700 10.5px "JetBrains Mono", monospace';
+          const padX = 7;
+          const boxH = 21;
           const textW = ctx.measureText(text).width;
           const boxW = textW + padX * 2;
 
           let boxX = x - boxW / 2;
           if (boxX < chartArea.left + 4) boxX = chartArea.left + 4;
           if (boxX + boxW > chartArea.right - 4) boxX = chartArea.right - boxW - 4;
-          const boxY = Math.max(chartArea.top + 6, y - 42 > chartArea.top + 6 ? y - 42 : chartArea.top + 8);
+          let boxY = Math.max(chartArea.top + 6, y - 38 > chartArea.top + 6 ? y - 38 : chartArea.top + 8);
+
+          // Desplazar verticalmente si choca con otra etiqueta
+          let attempts = 0;
+          while (attempts < 4 && placedBoxes.some(b =>
+            boxX < b.x + b.w + 4 && boxX + boxW + 4 > b.x &&
+            boxY < b.y + b.h + 4 && boxY + boxH + 4 > b.y
+          )) {
+            boxY += boxH + 5;
+            if (boxY + boxH > chartArea.bottom - 4) {
+              boxY = chartArea.top + 6 + (attempts * 14);
+            }
+            attempts++;
+          }
+          placedBoxes.push({ x: boxX, y: boxY, w: boxW, h: boxH });
 
           // Fondo pill
           ctx.fillStyle = isCritical ? 'rgba(30, 12, 16, 0.94)' : 'rgba(30, 26, 12, 0.94)';
@@ -4225,8 +4437,10 @@
         btn.addEventListener('click', () => {
           const ticker = btn.dataset.focusTicker;
           state.selectedTicker = ticker;
+          state.compareMode = false;
           state.range = '18m';
           renderMainChart();
+          renderHeatmap();
           renderTable();
           if (state.dataMode === 'live') loadCompanyHistory(ticker);
           document.getElementById('chart-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -4235,10 +4449,373 @@
     }
 
     // =========================================================================
+    // UTILIDADES DE EXPORTACIÓN JSON (INCIDENTES Y DOSSIER POR EMPRESA)
+    // =========================================================================
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('export-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function triggerJsonDownload(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`✓ Exportado: ${filename}`);
+    }
+
+    function exportIncidentsJson() {
+      const today = new Date().toISOString().slice(0, 10);
+      const counts = { seguro: 0, monitoreo: 0, incidente: 0, sin_datos: 0 };
+      COMPANIES.forEach(c => { counts[c.status] = (counts[c.status] || 0) + 1; });
+
+      const relevant = COMPANIES.filter(c => c.status === 'incidente' || c.status === 'monitoreo' || c.incidents.length > 0);
+      const payload = {
+        schema: 'arg-cyberwatch-incidents/v1',
+        exportedAt: new Date().toISOString(),
+        referenceDate: META.updatedLabel,
+        index: 'MSCI Merval (Oct 2026) + Referencias AR',
+        summary: {
+          totalMonitored: COMPANIES.length,
+          ...counts,
+          totalAlertEntries: relevant.length
+        },
+        incidents: relevant.map(c => ({
+          ticker: c.ticker,
+          name: c.name,
+          sector: c.sector,
+          listing: c.listing,
+          indexWeight: c.indexWeight,
+          status: c.status,
+          statusLabel: STATUS_CONFIG[c.status].label,
+          return12mPct: Number(get12mChange(c).toFixed(2)),
+          summary: c.incidentSummary,
+          metadata: c.incidentMeta || null,
+          events: c.incidents,
+          sources: getCompanySources(c)
+        }))
+      };
+      triggerJsonDownload(payload, `arg-cyberwatch-incidentes-${today}.json`);
+    }
+
+    function exportCompanyDossierJson(ticker) {
+      const c = getCompanyByTicker(ticker);
+      const today = new Date().toISOString().slice(0, 10);
+      const series = getEffectiveMonthlySeries(c);
+      const payload = {
+        schema: 'arg-cyberwatch-dossier/v1',
+        exportedAt: new Date().toISOString(),
+        referenceDate: META.updatedLabel,
+        ticker: c.ticker,
+        name: c.name,
+        sector: c.sector,
+        listing: c.listing,
+        indexWeight: c.indexWeight,
+        status: c.status,
+        statusLabel: STATUS_CONFIG[c.status].label,
+        dataSource: series.isLive ? 'API Data912 (real)' : 'Serie de referencia local',
+        unitLabel: series.unitLabel,
+        return12mPct: Number(get12mChange(c).toFixed(2)),
+        summary: c.incidentSummary,
+        metadata: c.incidentMeta || null,
+        events: c.incidents,
+        sources: getCompanySources(c)
+      };
+      triggerJsonDownload(payload, `arg-cyberwatch-${c.ticker}-${today}.json`);
+    }
+
+    // =========================================================================
+    // COMPARADOR MULTI-EMPRESA (BASE 100)
+    // =========================================================================
+    function renderCompareBar(seriesInfoList) {
+      const bar = document.getElementById('compare-bar');
+      const chips = document.getElementById('compare-chips');
+      const select = document.getElementById('compare-add-select');
+      const toggleBtn = document.getElementById('btn-toggle-compare');
+      if (!bar || !chips || !select || !toggleBtn) return;
+
+      toggleBtn.classList.toggle('active', state.compareMode);
+      bar.classList.toggle('open', state.compareMode);
+      if (!state.compareMode) return;
+
+      chips.innerHTML = seriesInfoList.map((info, idx) => {
+        const retCls = info.periodPct > 0.1 ? 'pos' : info.periodPct < -0.1 ? 'neg' : '';
+        const canRemove = seriesInfoList.length > 1;
+        return `
+          <span class="compare-chip" style="border-color:${info.color}66;">
+            <span class="compare-swatch" style="background:${info.color};"></span>
+            <span>${info.company.ticker}</span>
+            <span class="compare-chip-pct ${retCls}">${formatPct(info.periodPct)}</span>
+            ${canRemove ? `<button type="button" class="compare-remove" data-remove-compare="${info.company.ticker}" aria-label="Quitar ${info.company.ticker}">&times;</button>` : ''}
+          </span>
+        `;
+      }).join('');
+
+      chips.querySelectorAll('[data-remove-compare]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.removeCompare;
+          state.compareTickers = state.compareTickers.filter(x => x !== t);
+          if (state.compareTickers.length < 1) {
+            state.compareTickers = [state.selectedTicker];
+          }
+          renderMainChart();
+        });
+      });
+
+      const available = COMPANIES.filter(c => !state.compareTickers.includes(c.ticker));
+      const full = state.compareTickers.length >= 3;
+      select.disabled = full;
+      select.innerHTML = full
+        ? `<option value="">Máx. 3 tickers activos</option>`
+        : `<option value="">+ Agregar ticker…</option>` +
+          available.map(c => `<option value="${c.ticker}">${c.ticker} — ${c.name}</option>`).join('');
+    }
+
+    function renderCompareChart(company) {
+      // Asegurar lista válida de 1 a 3 tickers únicos
+      const unique = Array.from(new Set(state.compareTickers)).filter(t => COMPANIES.some(c => c.ticker === t)).slice(0, 3);
+      if (!unique.length) unique.push(company.ticker);
+      state.compareTickers = unique;
+
+      const count = state.range === '12m' ? 12 : 18;
+      // Eje de etiquetas tomado de la referencia principal o del primer ticker con serie real
+      const baseLabels = META.months18.slice(META.months18.length - count);
+
+      const markers = [];
+      const seriesInfoList = unique.map((ticker, dsIdx) => {
+        const comp = getCompanyByTicker(ticker);
+        const s = getEffectiveMonthlySeries(comp);
+        const color = COMPARE_COLORS[dsIdx % COMPARE_COLORS.length];
+
+        // Alinear por etiqueta de mes sobre baseLabels (Base 100 al primer dato válido)
+        const alignedRaw = baseLabels.map(lbl => {
+          const idx = s.labels.indexOf(lbl);
+          return idx !== -1 ? s.values[idx] : null;
+        });
+        const firstValid = alignedRaw.find(v => v !== null && Number.isFinite(v) && v > 0);
+        const normValues = alignedRaw.map(v => (v !== null && firstValid) ? Number(((v / firstValid) * 100).toFixed(2)) : null);
+        const lastValid = [...normValues].reverse().find(v => v !== null);
+        const periodPct = lastValid !== undefined && lastValid !== null ? lastValid - 100 : 0;
+
+        // Marcadores de incidente superpuestos para este dataset
+        comp.incidents.forEach(inc => {
+          const iIdx = baseLabels.indexOf(inc.monthLabel);
+          if (iIdx !== -1 && normValues[iIdx] !== null) {
+            markers.push({
+              index: iIdx,
+              datasetIndex: dsIdx,
+              isCompare: true,
+              severity: inc.severity,
+              ticker: comp.ticker,
+              badge: inc.severity === 'critical'
+                ? `${comp.ticker} · ${inc.monthLabel}`
+                : `${comp.ticker} · Alerta`
+            });
+          }
+        });
+
+        return {
+          company: comp,
+          color,
+          isLive: s.isLive,
+          normValues,
+          periodPct,
+          lastNorm: lastValid ?? 100
+        };
+      });
+
+      renderCompareBar(seriesInfoList);
+
+      // Header y métricas en modo comparador
+      document.getElementById('chart-ticker').textContent = `${unique.length} TICKERS`;
+      document.getElementById('chart-name').textContent = 'Comparador de impacto (Base 100)';
+      const listingEl = document.getElementById('chart-listing');
+      listingEl.textContent = 'MODO COMPARADOR';
+      listingEl.classList.add('ref');
+
+      document.getElementById('chart-status-badge').outerHTML =
+        `<span id="chart-status-badge" class="status-badge sin_datos"><span class="pulse-dot" style="background:var(--accent-cyan);"></span>${unique.join(' vs ')}</span>`;
+
+      document.getElementById('chart-sector').textContent = `${baseLabels[0]} → ${baseLabels[baseLabels.length - 1]}`;
+      document.getElementById('chart-weight').textContent = 'Normalizado a 100 al inicio del período';
+      document.getElementById('chart-unit-label').textContent = seriesInfoList.some(x => x.isLive)
+        ? 'Mix API Data912 / Ref. (Base 100)'
+        : 'Base 100 (serie de referencia)';
+
+      updateApiBarUI();
+
+      document.getElementById('btn-range-zoom').classList.add('hidden');
+      document.querySelectorAll('#chart-section .seg-btn[data-range]').forEach(b => {
+        b.classList.toggle('active', b.dataset.range === state.range);
+      });
+
+      const best = [...seriesInfoList].sort((a, b) => b.periodPct - a.periodPct)[0];
+      const worst = [...seriesInfoList].sort((a, b) => a.periodPct - b.periodPct)[0];
+
+      document.getElementById('m-current-label').textContent = 'Series comparadas';
+      document.getElementById('m-current-val').textContent = `${seriesInfoList.length} / 3`;
+
+      document.getElementById('m-period-label').textContent = `Líder (${best.company.ticker})`;
+      const pEl = document.getElementById('m-period-val');
+      pEl.textContent = formatPct(best.periodPct);
+      pEl.className = `m-val ${best.periodPct >= 0 ? 'pos' : 'neg'}`;
+
+      const impEl = document.getElementById('m-impact-val');
+      impEl.textContent = `${worst.company.ticker} ${formatPct(worst.periodPct)}`;
+      impEl.className = `m-val ${worst.periodPct < 0 ? 'neg' : 'pos'}`;
+
+      const evEl = document.getElementById('m-events-val');
+      evEl.textContent = markers.length;
+      evEl.className = `m-val ${markers.some(m => m.severity === 'critical') ? 'neg' : markers.length ? 'warn' : ''}`;
+
+      document.getElementById('chart-note').textContent =
+        'Todas las empresas parten de Base 100 para comparar el impacto relativo de los incidentes sin distorsión de moneda.';
+
+      // Timeline combinada
+      const timeline = document.getElementById('incident-timeline');
+      const combinedEvents = seriesInfoList.flatMap(info =>
+        info.company.incidents.map(inc => ({ ...inc, ticker: info.company.ticker, color: info.color }))
+      );
+      if (combinedEvents.length) {
+        timeline.innerHTML = `
+          <div class="timeline-title">Eventos superpuestos en la comparativa (${combinedEvents.length})</div>
+          ${combinedEvents.map(inc => `
+            <div class="timeline-item sev-${inc.severity}">
+              <div class="t-date"><span style="color:${inc.color};font-weight:700;">${inc.ticker}</span> · ${inc.date}</div>
+              <div class="t-body">
+                <strong>${inc.title}</strong>
+                <span>${inc.detail}</span>
+              </div>
+              <div class="t-impact ${inc.severity === 'critical' ? 'red' : 'yellow'}">${inc.impact}</div>
+            </div>
+          `).join('')}
+        `;
+      } else {
+        timeline.innerHTML = `
+          <div class="timeline-title">Comparativa sin incidentes registrados</div>
+          <div class="timeline-item">
+            <div class="t-date">${META.updatedLabel}</div>
+            <div class="t-body">
+              <strong>Ninguna de las empresas seleccionadas registra incidentes</strong>
+              <span>Probá agregar MELI, COTO o SUPV desde el selector superior para ver el contraste visual.</span>
+            </div>
+            <div class="t-impact green">Estable</div>
+          </div>
+        `;
+      }
+
+      if (typeof Chart === 'undefined') return;
+      const allVals = seriesInfoList.flatMap(s => s.normValues.filter(v => v !== null));
+      const minVal = Math.min(...allVals);
+      const maxVal = Math.max(...allVals);
+      const pad = Math.max((maxVal - minVal) * 0.14, 6);
+
+      if (mainChart) mainChart.destroy();
+      const ctx = document.getElementById('stockChart').getContext('2d');
+      mainChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: baseLabels,
+          datasets: seriesInfoList.map((info, dsIdx) => ({
+            label: info.company.ticker,
+            data: info.normValues,
+            borderColor: info.color,
+            backgroundColor: 'transparent',
+            borderWidth: 2.5,
+            tension: 0.22,
+            spanGaps: true,
+            pointRadius: info.normValues.map((_, i) => {
+              const hit = markers.find(m => m.datasetIndex === dsIdx && m.index === i);
+              if (hit) return hit.severity === 'critical' ? 6 : 4.5;
+              return 2.5;
+            }),
+            pointHoverRadius: 7,
+            pointBackgroundColor: info.normValues.map((_, i) => {
+              const hit = markers.find(m => m.datasetIndex === dsIdx && m.index === i);
+              if (hit) return hit.severity === 'critical' ? '#ff5252' : '#ffd740';
+              return info.color;
+            }),
+            pointBorderColor: '#0a0a0f',
+            pointBorderWidth: 1.8
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          layout: { padding: { top: 24, right: 12, bottom: 4, left: 4 } },
+          plugins: {
+            legend: { display: false },
+            incidentOverlay: { markers },
+            tooltip: {
+              backgroundColor: 'rgba(16, 17, 26, 0.96)',
+              titleColor: '#f1f5f9',
+              bodyColor: '#cbd5e1',
+              borderColor: 'rgba(0, 212, 255, 0.35)',
+              borderWidth: 1,
+              padding: 12,
+              cornerRadius: 8,
+              titleFont: { family: '"JetBrains Mono", monospace', size: 12, weight: '700' },
+              bodyFont: { family: '"JetBrains Mono", monospace', size: 12 },
+              callbacks: {
+                label: ctxItem => {
+                  const v = ctxItem.parsed.y;
+                  if (v === null || v === undefined) return '';
+                  const delta = v - 100;
+                  return ` ${ctxItem.dataset.label}: ${v.toFixed(1).replace('.', ',')} (${formatPct(delta)})`;
+                },
+                afterLabel: ctxItem => {
+                  const hit = markers.find(m => m.datasetIndex === ctxItem.datasetIndex && m.index === ctxItem.dataIndex);
+                  if (!hit) return '';
+                  return hit.severity === 'critical'
+                    ? ` ⚠ Evento crítico: ${hit.badge}`
+                    : ` ! Alerta sectorial: ${hit.badge}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(255, 255, 255, 0.04)', drawBorder: false },
+              ticks: { color: '#94a3b8', font: { family: '"JetBrains Mono", monospace', size: 11 }, maxRotation: 0 }
+            },
+            y: {
+              min: Math.max(0, minVal - pad),
+              max: maxVal + pad,
+              grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false },
+              ticks: {
+                color: '#94a3b8',
+                font: { family: '"JetBrains Mono", monospace', size: 11 },
+                callback: v => `${Math.round(v)}`
+              }
+            }
+          }
+        },
+        plugins: [incidentOverlayPlugin]
+      });
+    }
+
+    // =========================================================================
     // RENDER: GRÁFICO PRINCIPAL
     // =========================================================================
     function renderMainChart() {
       const company = getCompanyByTicker(state.selectedTicker);
+      if (state.compareMode) {
+        renderCompareChart(company);
+        return;
+      }
+      renderCompareBar([]);
       const series = getEffectiveMonthlySeries(company);
       const hasZoom = Boolean(company.dailyZoom);
       if (state.range === 'zoom' && !hasZoom) {
@@ -4266,7 +4843,7 @@
       // Range buttons
       const zoomBtn = document.getElementById('btn-range-zoom');
       zoomBtn.classList.toggle('hidden', !hasZoom);
-      document.querySelectorAll('#chart-section .seg-btn').forEach(b => {
+      document.querySelectorAll('#chart-section .seg-btn[data-range]').forEach(b => {
         b.classList.toggle('active', b.dataset.range === state.range);
       });
 
@@ -5182,7 +5759,9 @@
       const backdrop = document.getElementById('company-modal');
       backdrop.classList.remove('open');
       backdrop.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
+      const otherOpen = document.getElementById('api-modal').classList.contains('open')
+        || document.getElementById('remote-modal').classList.contains('open');
+      if (!otherOpen) document.body.style.overflow = '';
     }
 
     // =========================================================================
@@ -5247,7 +5826,11 @@
       document.getElementById('btn-api-refresh').addEventListener('click', () => {
         state.dataMode = 'live';
         loadLiveSnapshots(true);
-        loadCompanyHistory(state.selectedTicker, true);
+        if (state.compareMode) {
+          state.compareTickers.forEach(t => loadCompanyHistory(t, true));
+        } else {
+          loadCompanyHistory(state.selectedTicker, true);
+        }
       });
 
       function openApiModal() {
@@ -5288,9 +5871,9 @@
         const modal = document.getElementById('api-modal');
         modal.classList.remove('open');
         modal.setAttribute('aria-hidden', 'true');
-        if (!document.getElementById('company-modal').classList.contains('open')) {
-          document.body.style.overflow = '';
-        }
+        const otherOpen = document.getElementById('company-modal').classList.contains('open')
+          || document.getElementById('remote-modal').classList.contains('open');
+        if (!otherOpen) document.body.style.overflow = '';
       }
 
       document.getElementById('btn-api-settings').addEventListener('click', openApiModal);
@@ -5324,6 +5907,35 @@
         openApiModal();
       });
 
+      // Botón "Exportar JSON de incidentes" (tabla y modal)
+      document.getElementById('btn-export-incidents').addEventListener('click', exportIncidentsJson);
+      document.getElementById('modal-export-company-btn').addEventListener('click', () => {
+        exportCompanyDossierJson(modalActiveTicker || state.selectedTicker);
+      });
+
+      // Comparador multi-empresa
+      document.getElementById('btn-toggle-compare').addEventListener('click', () => {
+        state.compareMode = !state.compareMode;
+        if (state.compareMode) {
+          if (state.range === 'zoom') state.range = '18m';
+          const defaults = [state.selectedTicker, 'YPFD', 'GGAL', 'MELI'];
+          state.compareTickers = Array.from(new Set(defaults)).slice(0, 3);
+          if (state.dataMode === 'live') {
+            state.compareTickers.forEach(t => loadCompanyHistory(t));
+          }
+        }
+        renderMainChart();
+      });
+
+      document.getElementById('compare-add-select').addEventListener('change', e => {
+        const ticker = e.target.value;
+        if (!ticker || state.compareTickers.includes(ticker) || state.compareTickers.length >= 3) return;
+        state.compareTickers.push(ticker);
+        e.target.value = '';
+        renderMainChart();
+        if (state.dataMode === 'live') loadCompanyHistory(ticker);
+      });
+
       // Botón "Detalle y fuentes" desde el panel del gráfico
       document.getElementById('btn-open-chart-modal').addEventListener('click', () => {
         openCompanyModal(state.selectedTicker);
@@ -5343,9 +5955,11 @@
       document.getElementById('modal-focus-chart-btn').addEventListener('click', () => {
         if (modalActiveTicker) {
           state.selectedTicker = modalActiveTicker;
+          state.compareMode = false;
           const comp = getCompanyByTicker(modalActiveTicker);
           if (state.range === 'zoom' && !comp.dailyZoom) state.range = '18m';
           renderMainChart();
+          renderHeatmap();
           renderTable();
           if (state.dataMode === 'live') loadCompanyHistory(modalActiveTicker);
         }
@@ -5404,9 +6018,12 @@
       });
 
       // Chart range buttons
-      document.querySelectorAll('#chart-section .seg-btn').forEach(btn => {
+      document.querySelectorAll('#chart-section .seg-btn[data-range]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.range = btn.dataset.range;
+          if (state.range === 'zoom') {
+            state.compareMode = false;
+          }
           renderMainChart();
         });
       });

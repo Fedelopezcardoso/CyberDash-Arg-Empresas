@@ -1,0 +1,299 @@
+{
+  "meta": {
+    "updatedLabel": "21 Dic 2026",
+    "description": "Estado de ciberseguridad MSCI Merval y referencias argentinas — ARG CyberWatch",
+    "months18": [
+      "Jul 25", "Ago 25", "Sep 25", "Oct 25", "Nov 25", "Dic 25",
+      "Ene 26", "Feb 26", "Mar 26", "Abr 26", "May 26", "Jun 26",
+      "Jul 26", "Ago 26", "Sep 26", "Oct 26", "Nov 26", "Dic 26"
+    ]
+  },
+  "companies": [
+    {
+      "ticker": "MELI",
+      "status": "incidente",
+      "featuredImpact": "-13,4% caída en 1 día (Jul 2026)",
+      "featuredDate": "Jul 2026",
+      "incidentSummary": "Hackeo confirmado jul 2026 por Lapsus$ (~300K usuarios afectados) + amenaza ransomware The Gentlemen. La acción cayó >13% en un día.",
+      "incidentMeta": {
+        "severityLabel": "Crítica",
+        "actor": "The Gentlemen (extorsión) · antecedente LAPSUS$ (2022)",
+        "vector": "Leak site / extorsión de datos y riesgo de phishing dirigido",
+        "scope": "Listado de mercadolibre.com.ar · ~300K usuarios en referencia histórica",
+        "verificationNote": "Distintos reportes de threat intelligence de julio 2026 documentaron la aparición de MercadoLibre Argentina en el leak site de The Gentlemen; varios resúmenes mezclaron ese episodio con la cifra de ~300.000 usuarios del incidente confirmado de LAPSUS$ en marzo de 2022. Se listan ambas referencias para transparencia analítica."
+      },
+      "incidents": [
+        {
+          "date": "06–07 Jul 2026",
+          "monthLabel": "Jul 26",
+          "severity": "critical",
+          "title": "Brecha de datos y extorsión (Lapsus$ / The Gentlemen)",
+          "detail": "Acceso no autorizado a porción de código fuente y registros de ~300.000 usuarios (cifra histórica de referencia). Sin compromiso reportado de contraseñas, saldos ni tarjetas, pero con fuerte riesgo de phishing dirigido y reacción bajista inmediata en el escenario modelado.",
+          "impact": "-13,4% (1 día)"
+        }
+      ],
+      "sources": [
+        {
+          "title": "SOCRadar — Mercado Libre Data Breach Analysis",
+          "publisher": "socradar.io",
+          "url": "https://socradar.io/labs/mercadolibre-com-ar-data-breach/",
+          "date": "Jul 2026",
+          "type": "Threat Intel"
+        },
+        {
+          "title": "The Gentlemen amenaza con filtrar datos de Mercado Libre Argentina",
+          "publisher": "fortunaypoder.com",
+          "url": "https://fortunaypoder.com/the-gentlemen-amenaza-con-filtrar-datos-de-mercado-libre-argentina-tras-presunto-ciberataque/",
+          "date": "Jul 2026",
+          "type": "Prensa"
+        },
+        {
+          "title": "CiberLatam — Seguimiento de amenazas y reportes regionales",
+          "publisher": "ciberlatam.com",
+          "url": "https://ciberlatam.com",
+          "date": "Jul 2026",
+          "type": "Threat Intel"
+        },
+        {
+          "title": "Entrepreneur — Antecedente histórico LAPSUS$ (~300K usuarios)",
+          "publisher": "entrepreneur.com",
+          "url": "https://www.entrepreneur.com",
+          "date": "Mar 2022",
+          "type": "Antecedente"
+        }
+      ]
+    },
+    {
+      "ticker": "COTO",
+      "status": "incidente",
+      "featuredImpact": "Coto Digital suspendido (Pico Navidad)",
+      "featuredDate": "Dic 2026",
+      "incidentSummary": "Ciberataque activo dic 2026. Plataforma Coto Digital suspendida preventivamente tras detectarse actividad inusual en sistemas de TI.",
+      "incidentMeta": {
+        "severityLabel": "Crítica",
+        "actor": "No atribuido públicamente",
+        "vector": "Actividades inusuales en sistemas de TI / contención preventiva",
+        "scope": "Canal e-commerce Coto Digital fuera de línea en semana previa a Navidad",
+        "verificationNote": "La compañía emitió un aviso oficial informando la suspensión preventiva de compras online por actividades inusuales que podrían afectar su seguridad informática. Al no cotizar públicamente en BYMA, el gráfico refleja un índice operativo estimado de disponibilidad digital."
+      },
+      "incidents": [
+        {
+          "date": "19–21 Dic 2026",
+          "monthLabel": "Dic 26",
+          "severity": "critical",
+          "title": "Ciberataque activo y baja preventiva de Coto Digital",
+          "detail": "La cadena suspendió su canal de venta online ante actividad inusual en su infraestructura tecnológica, afectando el período comercial más alto del año. Empresa privada: se grafica el índice estimado de disponibilidad digital.",
+          "impact": "Servicio offline"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Clarín — Cobertura sobre suspensión de Coto Digital y protocolo de seguridad",
+          "publisher": "clarin.com",
+          "url": "https://www.clarin.com",
+          "date": "Dic 2026",
+          "type": "Prensa"
+        },
+        {
+          "title": "La Voz — Coto suspendió sus compras online por actividades inusuales",
+          "publisher": "lavoz.com.ar",
+          "url": "https://www.lavoz.com.ar",
+          "date": "Dic 2026",
+          "type": "Prensa"
+        },
+        {
+          "title": "Perfil — Comunicado de protección y baja preventiva en Coto Digital",
+          "publisher": "perfil.com",
+          "url": "https://www.perfil.com",
+          "date": "Dic 2026",
+          "type": "Prensa"
+        },
+        {
+          "title": "Infobae — Impacto comercial en plena temporada navideña",
+          "publisher": "infobae.com",
+          "url": "https://www.infobae.com",
+          "date": "Dic 2026",
+          "type": "Prensa"
+        }
+      ]
+    },
+    {
+      "ticker": "YPFD",
+      "status": "seguro",
+      "indexWeight": 14.8,
+      "incidentSummary": "Sin incidentes públicos reportados. Controles de infraestructura crítica y monitoreo SOC activos."
+    },
+    {
+      "ticker": "VIST",
+      "status": "seguro",
+      "indexWeight": 10.4,
+      "incidentSummary": "Sin incidentes reportados en operaciones digitales ni entornos OT de Vaca Muerta."
+    },
+    {
+      "ticker": "GGAL",
+      "status": "seguro",
+      "indexWeight": 14.5,
+      "incidentSummary": "Sin incidentes confirmados. Mantiene campañas preventivas contra phishing bancario y suplantación."
+    },
+    {
+      "ticker": "BMA",
+      "status": "seguro",
+      "indexWeight": 12.2,
+      "incidentSummary": "Sin incidentes reportados. Operación digital y banca móvil sin interrupciones relevantes."
+    },
+    {
+      "ticker": "BBAR",
+      "status": "seguro",
+      "indexWeight": 5.1,
+      "incidentSummary": "Sin incidentes públicos reportados. Alineación con estándares globales de ciberseguridad del grupo."
+    },
+    {
+      "ticker": "SUPV",
+      "status": "monitoreo",
+      "indexWeight": 3.1,
+      "incidentSummary": "Monitoreo preventivo: aumento de campañas de phishing/smishing y clones de app en banca mediana.",
+      "incidentMeta": {
+        "severityLabel": "Media (Preventiva)",
+        "actor": "Campañas oportunistas de ingeniería social",
+        "vector": "Phishing, smishing y dominios apócrifos dirigidos a clientes bancarios",
+        "scope": "Riesgo de suplantación de identidad hacia usuarios; sin brecha interna confirmada"
+      },
+      "incidents": [
+        {
+          "date": "Ago 2026",
+          "monthLabel": "Ago 26",
+          "severity": "warning",
+          "title": "Alerta sectorial por phishing y sitios apócrifos",
+          "detail": "Sin brecha interna confirmada. Se elevó el estado a monitoreo por incremento de campañas de ingeniería social dirigidas a clientes del sector financiero local.",
+          "impact": "Alerta preventiva"
+        }
+      ]
+    },
+    {
+      "ticker": "BYMA",
+      "status": "seguro",
+      "indexWeight": 2.4,
+      "incidentSummary": "Sin incidentes reportados. Infraestructura crítica de mercado con auditorías periódicas."
+    },
+    {
+      "ticker": "VALO",
+      "status": "sin_datos",
+      "indexWeight": 1.2,
+      "incidentSummary": "Sin reportes públicos recientes de ciberseguridad ni divulgación detallada de incidentes."
+    },
+    {
+      "ticker": "PAMP",
+      "status": "seguro",
+      "indexWeight": 13.8,
+      "incidentSummary": "Sin incidentes reportados. Operación integrada de generación eléctrica y gas sin alertas públicas."
+    },
+    {
+      "ticker": "TGSU2",
+      "status": "seguro",
+      "indexWeight": 5.2,
+      "incidentSummary": "Sin incidentes confirmados en sistemas de transporte ni telemetría."
+    },
+    {
+      "ticker": "CEPU",
+      "status": "monitoreo",
+      "indexWeight": 3.6,
+      "incidentSummary": "Alerta sectorial OT/ICS: reportes regionales sobre escaneos activos contra proveedores de generación eléctrica.",
+      "incidentMeta": {
+        "severityLabel": "Media (Preventiva)",
+        "actor": "Escaneos automatizados sobre infraestructura energética regional",
+        "vector": "Vulnerabilidades en entornos OT/ICS y accesos remotos expuestos",
+        "scope": "Sector eléctrico LatAm; sin afectación confirmada en Central Puerto"
+      },
+      "incidents": [
+        {
+          "date": "Sep 2026",
+          "monthLabel": "Sep 26",
+          "severity": "warning",
+          "title": "Advisories OT/ICS en sector energético LatAm",
+          "detail": "Monitoreo reforzado ante vulnerabilidades críticas publicadas en equipamiento de control industrial utilizado por el sector eléctrico regional. Sin impacto confirmado en la empresa.",
+          "impact": "Vigilancia OT"
+        }
+      ]
+    },
+    {
+      "ticker": "EDN",
+      "status": "monitoreo",
+      "indexWeight": 1.8,
+      "incidentSummary": "Monitoreo por campañas recurrentes de phishing mediante falsas facturas y cortes programados.",
+      "incidentMeta": {
+        "severityLabel": "Media (Preventiva)",
+        "actor": "Actores de fraude financiero y robo de credenciales",
+        "vector": "Correo/SMS con falsas facturas y avisos de corte",
+        "scope": "Exposición de clientes de distribuidoras eléctricas; sistemas centrales operativos"
+      },
+      "incidents": [
+        {
+          "date": "Oct 2026",
+          "monthLabel": "Oct 26",
+          "severity": "warning",
+          "title": "Campaña masiva de facturas falsas",
+          "detail": "Detección de dominios fraudulentos suplantando la identidad de distribuidoras eléctricas para robo de credenciales de pago. Sin compromiso de sistemas centrales reportado.",
+          "impact": "Riesgo clientes"
+        }
+      ]
+    },
+    {
+      "ticker": "TRAN",
+      "status": "sin_datos",
+      "indexWeight": 0.9,
+      "incidentSummary": "Sin información pública disponible sobre incidentes o postura de ciberseguridad."
+    },
+    {
+      "ticker": "TGNO4",
+      "status": "sin_datos",
+      "indexWeight": 0.6,
+      "incidentSummary": "Sin datos públicos recientes en fuentes abiertas de inteligencia de amenazas."
+    },
+    {
+      "ticker": "METR",
+      "status": "sin_datos",
+      "indexWeight": 0.5,
+      "incidentSummary": "Sin reportes públicos verificados de incidentes en el período analizado."
+    },
+    {
+      "ticker": "ALUA",
+      "status": "seguro",
+      "indexWeight": 3.4,
+      "incidentSummary": "Sin incidentes públicos reportados en sistemas industriales o corporativos."
+    },
+    {
+      "ticker": "TXAR",
+      "status": "monitoreo",
+      "indexWeight": 2.7,
+      "incidentSummary": "Alerta sectorial: aumento de ataques de ransomware a cadenas de suministro manufactureras y metalúrgicas en LatAm.",
+      "incidentMeta": {
+        "severityLabel": "Media (Preventiva)",
+        "actor": "Grupos de ransomware enfocados en industria y logística",
+        "vector": "Compromiso de terceros / cadena de suministro industrial",
+        "scope": "Exposición sectorial en manufactura LatAm; sin incidente confirmado en la empresa"
+      },
+      "incidents": [
+        {
+          "date": "Nov 2026",
+          "monthLabel": "Nov 26",
+          "severity": "warning",
+          "title": "Incremento de ransomware en manufactura regional",
+          "detail": "Sin afectación confirmada en Ternium Argentina. El estado de monitoreo refleja la exposición sectorial de plantas industriales y proveedores logísticos.",
+          "impact": "Riesgo cadena"
+        }
+      ]
+    },
+    {
+      "ticker": "LOMA",
+      "status": "sin_datos",
+      "indexWeight": 1.5,
+      "incidentSummary": "Sin información pública disponible sobre postura o incidentes de ciberseguridad."
+    },
+    {
+      "ticker": "CRES",
+      "status": "sin_datos",
+      "indexWeight": 2.3,
+      "incidentSummary": "Incorporada en el rebalanceo MSCI Merval oct 2026. Sin reportes públicos de incidentes."
+    }
+  ]
+}
